@@ -12,3 +12,7 @@ data/*
 # appsettings.json holds only the non-secret model id and is intentionally committed.
 *.env
 secrets.json
+
+# --- Generated eval run outputs. The frozen eval_set.json IS tracked (reproducibility);
+#     the per-run result files are regenerated and summarised in README. ---
+evals/eval_results_*.json
