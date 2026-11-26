@@ -1,0 +1,16 @@
+# Postgres with pgvector built in - one container now does transactions AND (later) RAG embeddings.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: fraud-agent-db
+    environment:
+      POSTGRES_USER: fraud
+      POSTGRES_PASSWORD: fraud
+      POSTGRES_DB: fraud
+    ports:
+      - "5432:5432"
+    volumes:
+      - fraud_pgdata:/var/lib/postgresql/data
+
+volumes:
+  fraud_pgdata:

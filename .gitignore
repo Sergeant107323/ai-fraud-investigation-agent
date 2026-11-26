@@ -1,0 +1,14 @@
+# --- Build output ---
+bin/
+obj/
+*.user
+.vs/
+
+# --- Raw datasets: large, from Kaggle - NEVER commit (put the PaySim CSV here) ---
+data/*
+!data/.gitkeep
+
+# --- Secrets never live in-repo (dotnet user-secrets stores them in the user profile) ---
+# appsettings.json holds only the non-secret model id and is intentionally committed.
+*.env
+secrets.json

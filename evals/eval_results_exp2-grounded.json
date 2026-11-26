@@ -1,0 +1,579 @@
+{
+  "Tag": "exp2-grounded",
+  "Model": "gpt-4.1-mini",
+  "TimestampUtc": "2026-11-26T20:40:38.0643588Z",
+  "EvalSetSize": 50,
+  "Metrics": {
+    "Tp": 13,
+    "Fp": 0,
+    "Fn": 12,
+    "Tn": 25,
+    "NeedsMoreInfo": 2,
+    "Precision": 1,
+    "Recall": 0.52,
+    "Accuracy": 0.76,
+    "F1": 0.6842105263157895
+  },
+  "Cases": [
+    {
+      "Id": 365197,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 365197 is a CASH_OUT of 110,526.68 from account C1740077611 to account C1491988135. The origin account was drained to zero balance after the transaction. The destination account C1491988135 had a significant balance increase from 3,197,697.76 to 3,394,479.59, indicating the funds were received and booked properly. The destination account has a history of many large cash-in and cash-out transactions, showing it is an active account with varied activity, not a thin or newly active account absorbing large drains suspiciously. Therefore, the transaction appears legitimate and not indicative of fraud.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 415788,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 415788 is a CASH_OUT of 130,549.20 from account C255877378 to account C151146868. The origin account was drained to zero, which is typical for flagged transactions. The destination account C151146868 had an old balance of 0.00 and a new balance of 91,326.86, indicating it absorbed some funds but not the full amount. Reviewing the destination account\u0027s history shows it is an active account with many transactions, mostly CASH_OUTs of large amounts, but also CASH_INs. This pattern suggests it is a normal active cash-out point rather than a suspicious money mule or immediate onward transfer. Therefore, the transaction does not exhibit clear fraud patterns and leans towards being legitimate.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 655991,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 655991 is a CASH_OUT of 446,232.50 from account C748589009 to account C905678567. The origin account was drained to zero balance, which is typical for flagged transactions. The destination account C905678567 had an old balance of 0 and a new balance of 446,232.50, indicating the funds were received and booked properly. The account history of C905678567 shows multiple subsequent CASH_IN and CASH_OUT transactions with varied amounts and normal activity over many steps, indicating it is an active and established account rather than a thin or newly active mule account. There is no immediate onward cash-out of the same amount or suspicious pattern of rapid fund movement off-book. Therefore, this transaction appears legitimate and not indicative of fraud.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 771635,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 771635 is a CASH_OUT of 79193.62 from origin account C172877437 to destination account C1748757598. The origin account was nearly drained (old balance 231.00 to new balance 0.00). The destination account\u0027s balance increased from 38125.11 to 117318.73, indicating the funds were received and booked properly. The destination account has a long history of varied transactions, including many large cash-ins and cash-outs, showing it is an active and established account rather than a thin or newly active account that immediately moves funds onward. This pattern does not match typical fraud signatures such as immediate onward cash-outs or off-book transfers. Therefore, the transaction appears legitimate and does not warrant escalation.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1030346,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance did not increase after a large transfer, indicating off-book movement of funds, a known fraud pattern.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 1,789,155.73 from account C1979185568 to account C1873285106. The origin account was fully drained by this transaction (old balance 1,789,155.73 to new balance 0). The destination account\u0027s balance did not increase (old balance 0, new balance 0), indicating the money left the visible system off-book, which is a known fraud signature for TRANSFER transactions. Additionally, the destination account has a history of mostly zero or very low balances and multiple cash-out transactions, suggesting it is used to quickly move funds out, consistent with a money mule or laundering pattern.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 1034206,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance stayed zero after transfer, indicating off-book movement of funds, a known fraud pattern.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 175,313.96 from account C1863782967 to account C1170590191. The origin account was fully drained by this transfer (old balance 175,313.96 to new balance 0). The destination account\u0027s balance did not increase (old balance 0 and new balance 0), indicating the money left the visible system off-book, which is a known fraud signature for transfers. Additionally, the destination account has a history of receiving large amounts and then quickly moving funds onward via cash-outs and transfers, consistent with a money mule or laundering pattern.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 1092405,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance did not increase after a large transfer, indicating off-book movement of funds, a known fraud pattern for TRANSFER type transactions.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 1,494,432.21 from account C2072241236 to account C165716979. The origin account was fully drained by this transaction (old balance 1,494,432.21 to new balance 0). The destination account\u0027s balance did not increase (old balance 0, new balance 0), indicating the money left the visible system off-book, which is a strong fraud signature for a TRANSFER. Additionally, the destination account has a history of receiving large transfers and cash-outs, consistent with suspicious activity.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 1132251,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 1132251 is a CASH_OUT of 103,502.90 from account C656130448 to account C459199900. The destination account C459199900\u0027s balance increased from 171,237.09 to 541,639.89, indicating the funds were received and booked properly. The destination account has a long history of varied transactions including multiple CASH_IN and CASH_OUT activities with large amounts, showing it is an established and active account rather than a thin or newly active account that mostly absorbs large drains. This pattern does not match typical fraud signatures such as immediate onward cash-outs or off-book transfers.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1277507,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a TRANSFER of 84129.90 from account C1964201054 to account C1919764117. The origin account was drained to zero balance after the transfer. The destination account\u0027s balance increased from 4352240.74 to 4436370.64, which is roughly the amount transferred added to the old balance, indicating a genuine transfer. The destination account has a long history of varied transactions including multiple CASH_OUT and CASH_IN activities, showing it is an active and established account, not a thin or newly active account that would be suspicious. Therefore, the transaction appears legitimate and not indicative of fraud.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1511358,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 1511358 is a CASH_OUT of 119,454.86 from account C1044668407 to account C1238137303. The origin account was fully drained by this transaction. The destination account C1238137303 received the amount, increasing its balance from 0.00 to 119,454.86. The account history of the destination shows multiple transactions with varied amounts and types (CASH_IN and CASH_OUT) over time, indicating normal activity and no immediate onward cash-out of the same amount. This pattern does not match typical fraud signatures such as immediate cash-out or off-book transfers at the destination. Therefore, the transaction appears legitimate and explainable.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 1542496,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 309,091.49 from account C646987859 to account C1832772579. The destination account C1832772579 had an old balance of 0 and a new balance of 309,091.49, indicating the funds were received and booked properly. The destination account has a history of multiple transactions involving large amounts, including transfers and cash-ins, showing it is an active account with varied activity. There is no immediate onward cash-out of the same amount from the destination account, which reduces suspicion of a money mule or quick laundering. The origin account was drained, but this alone is not decisive. Overall, the transaction and destination account activity appear consistent with legitimate behavior.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1626540,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 1626540 is a CASH_OUT of 380,211.64 from account C953986526 to account C1512578696. The origin account was drained from 5,400 to 0, which is typical for flagged transactions. The destination account C1512578696 received the amount, increasing its balance from 0 to 380,211.64, indicating the money was booked properly. The account history of the destination shows multiple CASH_IN and CASH_OUT transactions with varying amounts and balances, indicating normal activity and no immediate onward cash-out of the same amount. This pattern does not match typical fraud signatures such as immediate cash-out or off-book transfers at the destination. Therefore, the transaction appears legitimate and explainable.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1719950,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 1719950 is a CASH_OUT of 305,147.30 from account C164099651 to account C1781769565. The destination account C1781769565 had an old balance of 0.00 and a new balance of 305,147.30, indicating the funds were credited properly. The account history of C1781769565 shows it is an active account with multiple transactions both incoming and outgoing, including other CASH_OUT and CASH_IN transactions of various amounts over a wide range of steps. This suggests normal activity rather than a suspicious pattern of immediately moving funds onward or emptying the account. Therefore, the transaction does not exhibit typical fraud patterns and appears legitimate.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 2039276,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 121,643.57 from account C2090457119 to account C996194152. The origin account was nearly drained, which is typical for flagged transactions. The destination account C996194152 has a long history of varied transactions including multiple CASH_OUT and CASH_IN activities with large amounts, indicating it is an established and active account. The destination account\u0027s balance increased appropriately by the amount of the flagged transaction (from 1,390,264.54 to 1,511,908.11), showing the funds were properly booked. There is no indication that the destination account immediately moved the funds onward suspiciously. Therefore, this transaction appears legitimate and does not show signs of fraud.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 2537920,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance did not increase after transfer, indicating off-book movement of funds, a known fraud signature.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 96640.12 from account C1573553725 to account C74177098. The origin account was fully drained by this transfer (old balance 96640.12 to new balance 0). The destination account\u0027s balance did not increase (old balance 0 and new balance 0), indicating the money left the visible system off-book, which is a known fraud signature for transfers. This pattern strongly suggests suspicious activity.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 2634151,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 96601.08 from account C1016911374 to account C370851297. The destination account C370851297 has a history of many transactions involving large amounts, both CASH_IN and CASH_OUT, indicating it is an active and established account. The destination account\u0027s balance increased from 597669.77 to 694270.86 after the transaction, showing normal balance updates. There is no indication that the destination account immediately moves the funds onward suspiciously or that it is a thin or newly-active account. Therefore, this transaction appears to be a legitimate cash-out to an active account with normal activity.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 3209720,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a TRANSFER of 130,809.76 from account C1001251177 to account C339080069. The destination account\u0027s balance increased from 183,759.01 to 314,568.77, which is roughly the amount transferred, indicating a genuine transfer. The destination account has a history of varied transactions including multiple CASH_OUT and CASH_IN activities with substantial amounts, showing it is an active and established account rather than a thin or newly active account that mostly absorbs large drains. This pattern does not match typical fraud signatures such as immediate cash-out or off-book transfers.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 3290998,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a TRANSFER of 1,258,076.93 from account C1224428268 to account C678651991. The origin account was drained from 161,737.29 to 0.00. The destination account\u0027s balance increased from 4,850,011.33 to 6,108,088.25, which is roughly the old balance plus the transfer amount, indicating the money was properly booked in the destination account. The destination account has a long history of varied transactions including multiple CASH_OUT and CASH_IN activities, showing it is an active and established account rather than a thin or newly active account used for quick cash-outs. Therefore, the transaction does not exhibit typical fraud patterns such as off-book transfers or immediate cash-outs from a suspicious destination account.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 3529478,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 250,541.26 from account C38629404 to account C11990361. The destination account C11990361 is an active account with a long history of varied transactions including multiple large CASH_IN and CASH_OUT transactions, as well as TRANSFERs. The destination account balance increased appropriately after the flagged transaction (from 3,166,991.55 to 3,417,532.81), indicating the funds were properly booked. The destination account does not show signs of being a thin or newly-active account that immediately moves funds onward suspiciously. Therefore, the transaction appears to be a legitimate large withdrawal to an established active account.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 3593089,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 3593089 is a CASH_OUT of 68230.32 from account C1513903676 to account C903739271. The origin account was fully drained by this transaction. The destination account C903739271 has a history of multiple CASH_IN and CASH_OUT transactions with varying amounts, indicating normal activity. The destination account balance increased appropriately after the flagged transaction, and subsequent transactions show continued activity with large amounts being cashed out. This pattern suggests the destination account is an active and established cash-out point, not a suspicious mule or off-book destination.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3600456,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 3600456 is a CASH_OUT of 273,408.94 from account C243815922 to account C227208955. The origin account was fully drained by this transaction. The destination account C227208955 had an old balance of 0 and a new balance of 273,408.94, indicating the funds were received. The destination account shows a history of multiple CASH_OUT transactions with increasing balances, indicating it is an active account that absorbs large amounts and cashes out subsequently. This pattern is consistent with normal activity rather than immediate money mule behavior or off-book transfers. Therefore, the transaction appears legitimate and not suspicious of fraud.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3849814,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 3849814 is a CASH_OUT of 181,647.66 from account C456239358 to account C444447676. The origin account was fully drained by this transaction. The destination account C444447676 had an old balance of 159,001.95 and a new balance of 340,649.62, which increased by about the amount received, indicating proper bookkeeping. The destination account has a history of varied transactions including CASH_IN and CASH_OUT with significant amounts, showing it is an active and established account rather than a thin or newly active account absorbing large drains. This pattern does not match typical fraud signatures such as immediate onward cash-outs or zero balance bookkeeping at the destination.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3978290,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 92481.55 from account C601614308 to account C1623092700. The destination account C1623092700 shows a history of varied and substantial activity, including multiple CASH_IN and CASH_OUT transactions with large amounts, indicating it is an active and established account. The destination account\u0027s balance fluctuates normally and does not show signs of immediately moving the funds onward suspiciously. Therefore, the transaction appears to be a legitimate large withdrawal to an active account, not fitting the typical fraud pattern.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 4224832,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a TRANSFER of 383,723.40 from account C616480885 to account C613598953. The destination account\u0027s balance increased from 0.00 to 383,723.40, which is consistent with a genuine transfer. The destination account C613598953 has a history of varied transactions, including multiple CASH_OUT and CASH_IN transactions with different accounts and amounts, indicating normal activity rather than suspicious behavior. There is no indication that the funds were immediately moved off-book or that the destination account is a money mule or thinly active account.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 4551266,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 4551266 is a CASH_OUT of 116,865.87 from account C340513099 to account C1775746253. The origin account was drained to zero, which is typical for flagged transactions. The destination account C1775746253 had an old balance of 0 and a new balance of 116,865.87, indicating the funds were credited properly. The account history of the destination shows multiple CASH_OUT transactions with increasing balances, indicating normal activity and no immediate onward cash-out of the flagged amount. This pattern suggests the destination account is an established cash-out point with varied activity, not a suspicious money mule or immediate cash-out. Therefore, the transaction appears legitimate and not indicative of fraud.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 4655323,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 272,035.84 from account C1581839550 to account C1073967605. The destination account C1073967605 has a history of multiple cash-ins and cash-outs with varying amounts, indicating normal activity. The destination account\u0027s balance increased significantly after the transaction, showing it absorbed the funds rather than immediately moving them off-book. This pattern does not match typical fraud signatures such as immediate cash-out or off-book transfers from the destination account.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 4722448,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 4722448 is a CASH_OUT of 73560.72 from account C833791632 to account C965894418. The origin account was drained to zero, which is typical for flagged transactions but not decisive alone. The destination account C965894418 had a large old balance (1,558,794.36) and its new balance increased by the amount of the transaction to 1,632,355.08, indicating the funds were properly booked. The account history of the destination shows it is an active account with many large cash-in and cash-out transactions over time, indicating normal activity rather than suspicious behavior. There is no immediate onward cash-out or suspicious pattern from the destination account that would indicate fraud or money mule activity. Therefore, this transaction appears to be a legitimate large withdrawal from an established account.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5643646,
+      "Verdict": "NeedsMoreInfo",
+      "Detail": "More information about the destination account\u0027s activity or identity to determine if it is a normal cash-out point or suspicious.",
+      "Reasoning": "The flagged transaction is a CASH_OUT of a large amount (236,694.46) from account C1933649309 to account C2083300448. The origin account was drained to zero after the transaction. The destination account\u0027s balance increased by the amount, indicating the money was booked there. However, the destination account\u0027s history shows only this single transaction, with no further activity to assess whether it is a normal cash-out point or a suspicious account that might quickly move the funds onward. More information about the destination account\u0027s activity or identity is needed to decide if this is fraudulent or legitimate.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5774004,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 37459.52 from account C1828388495 to account C795902813. The origin account was drained from 21419.00 to 0.00. The destination account\u0027s balance increased from 23503.23 to 60962.75, indicating the funds were received and booked properly. The destination account has normal activity with this transaction being the only recent one, showing no immediate suspicious onward movement or money mule pattern. This looks like a legitimate cash-out to an active account.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5804690,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 5804690 is a CASH_OUT of 54714.61 from account C464308860 to account C699450222. The origin account was nearly drained, which is typical for flagged transactions. The destination account C699450222 had a previous CASH_OUT transaction of 7813.58 credited to it, increasing its balance from 0 to 7813.58, and then received the flagged amount, increasing its balance further to 62528.19. The destination account shows normal activity with increasing balances and no immediate onward cash-outs or suspicious draining patterns. This suggests the transaction is likely legitimate and not part of a money mule or fraud pattern.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5822165,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 315,363.94 from account C118231000 to account C2140486338. The destination account C2140486338 had a previous balance of 263,386.29 and after the transaction, its balance increased to 578,750.24, which is consistent with receiving the funds. The account history of the destination shows normal activity with a prior TRANSFER increasing its balance from zero to 263,386.29, followed by the CASH_OUT transaction. There is no indication that the destination account immediately moved the funds onward or that it is a thin or newly active account. The balances and transaction history suggest legitimate activity rather than fraud.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5990459,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 34498.05 from account C1824510333 to account C731687431. The origin account was fully drained by this transaction. The destination account C731687431 had a balance increase from 0 to 34498.05, indicating the funds were received. The destination account\u0027s history shows only this transaction, which is a cash-in of the same amount. There is no immediate onward movement or suspicious activity from the destination account. This appears to be a legitimate cash-out to a single destination account with no signs of money mule or immediate cash-out onward transfer.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6020274,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 125,153.57 from account C1856719659 to account C1226867237. The origin account was fully drained, but the destination account\u0027s balance increased from 7,517.14 to 132,670.71, indicating the funds were received. The destination account has a history of normal activity, including a subsequent large TRANSFER of 312,741.69, which increased its balance further. This suggests the destination account is active and not a thin or newly-active account used solely to absorb large drains. Therefore, the transaction appears legitimate and not suspicious for fraud.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6020331,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance did not increase after transfer, indicating off-book movement of funds.",
+      "Reasoning": "The flagged transaction is a TRANSFER of a large amount (4,152,435.91) from account C1158527799 to account C1983304819. The origin account was fully drained by this transaction. The destination account\u0027s balance did not increase (oldbalance_dest = 0.00 and newbalance_dest = 0.00), indicating the money left the visible system off-book. This pattern is a known fraud signature for TRANSFER transactions.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6040734,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 326,052.83 from account C1348697498 to account C499332323. The destination account C499332323 shows an increase in balance by the amount of the transaction, indicating the funds were received. The destination account has subsequent activity, including another CASH_OUT of 122,475.90 from a different origin account, showing it is an active account with varied transactions. This pattern does not indicate immediate onward cash-out or suspicious behavior typical of fraud. Therefore, the transaction appears legitimate.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6046089,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance did not increase after transfer, indicating possible off-book money movement.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 1,059,682.92 from account C937734682 to account C122818160. The origin account was fully drained by this transaction (old balance 1,059,682.92 to new balance 0). The destination account had both old and new balances at zero (0.00 to 0.00), indicating the money left the visible system off-book. This pattern matches the fraud signature for suspicious transfers.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6055135,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance did not increase after transfer, indicating off-book movement of funds, a known fraud pattern.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 766,151.45 from account C2014325113 to account C432435900. The origin account was fully drained by this transaction (old balance 766,151.45 to new balance 0). The destination account\u0027s balance did not increase (old balance 0 and new balance 0), indicating the money left the visible system off-book. The destination account has no other transactions, suggesting it is a thin or inactive account used to absorb large drains. This pattern matches a known fraud signature.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6160909,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance did not increase after transfer, indicating off-book movement of funds.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 668,473.23 from account C1683665748 to account C637708018. The origin account was fully drained by this transaction (old balance 668,473.23 to new balance 0). The destination account had zero balance before and after the transaction (old balance 0 and new balance 0), indicating the money left the visible system off-book. This pattern matches the fraud signature for suspicious transfers.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6187839,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance stayed zero before and after the transfer, indicating off-book movement of funds.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 176,626.77 from account C1445328479 to account C1305022941. The origin account was fully drained by this transaction. The destination account\u0027s balance did not increase (oldbalance_dest = 0.00 and newbalance_dest = 0.00), indicating the money left the visible system off-book. This is a known fraud signature for TRANSFER transactions.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6193191,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 6193191 is a CASH_OUT of 46556.10 from account C227024808 to account C50217613. The origin account was nearly drained, which is typical for flagged transactions. The destination account C50217613 has a history of large cash-in and cash-out transactions, indicating it is an active account with varied activity. The destination account\u0027s balance increased appropriately after the transaction, showing normal bookkeeping behavior. There is no indication that the funds were immediately moved onward suspiciously or that the destination account is thin or newly active. Therefore, this transaction appears to be a legitimate cash-out from an established account.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 6259916,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 274,125.77 from account C1814867638 to account C67323389. The origin account was fully drained by this transaction. The destination account C67323389 had a balance increase from 0 to 274,125.77, indicating the funds were received. The account history of the destination shows only this transaction, which is a cash-in from the flagged transaction. There is no immediate onward movement or suspicious activity from the destination account. This appears to be a legitimate cash-out to an active account, not a typical fraud pattern involving quick onward transfers or off-book movements.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6272955,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance stayed zero after a large transfer, indicating off-book movement of funds, a known fraud pattern.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 2,571,605.04 from account C991826252 to account C2045424554. The origin account was fully drained by this transaction. The destination account\u0027s balance did not increase (old balance 0.00, new balance 0.00), indicating the money left the visible system off-book. This pattern matches the fraud signature for suspicious transfers.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6273158,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 52541.42 from account C2040719079 to account C1305749769. The origin account was fully drained by this transaction. The destination account C1305749769 had an old balance of 0 and a new balance of 52541.42, indicating the funds were received and booked properly. The destination account\u0027s recent history shows only this transaction, which is a single cash-out. There is no immediate onward movement of funds from the destination account, so it appears to be a legitimate cash-out rather than a money mule or fraud pattern.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6273172,
+      "Verdict": "NeedsMoreInfo",
+      "Detail": "More details on the nature of the subsequent CASH_IN transaction at step 690 on account C2041696205, and the activity pattern of the origin account C208900966 before the flagged transaction.",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 114,864.37 from account C208900966 to account C2041696205. The origin account is fully drained by this transaction. The destination account C2041696205 received this amount, increasing its balance from 0 to 114,864.37. However, the destination account\u0027s history shows a subsequent CASH_IN of 469,355.18 at step 690, where the old balance was 114,864.37 and the new balance was 0, which is unusual and unclear. This pattern is ambiguous because the destination account\u0027s balance behavior is inconsistent and may indicate suspicious activity, but more context is needed to determine if this is a normal cash-in or a suspicious movement of funds.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6281491,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance stayed zero after a large transfer, indicating off-book movement of funds, a known fraud signature for transfers.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 1,517,771.48 from account C142345179 to account C1700658534. The origin account was fully drained by this transaction. The destination account\u0027s balance before and after the transaction remained zero (OldBalanceDest=0.00, NewBalanceDest=0.00), indicating the money left the visible system off-book. The destination account has no other transaction history, suggesting it is a thin or newly-active account used to absorb large drains. This pattern matches the fraud signature for suspicious transfers.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6281822,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance did not increase after transfer, indicating off-book movement of funds, a known fraud pattern.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 48712.12 from account C1730244452 to account C1093803514. The origin account was fully drained by this transfer (old balance 48712.12 to new balance 0). The destination account\u0027s balance did not increase (old balance 0 and new balance 0), indicating the money left the visible system off-book. This pattern is a known fraud signature for transfers.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6307805,
+      "Verdict": "Escalate",
+      "Detail": "Destination account balance stayed zero after a large transfer, indicating off-book movement of funds, a known fraud pattern.",
+      "Reasoning": "The flagged transaction is a TRANSFER of 537,025.01 from account C1744276151 to account C38221870. The origin account was fully drained by this transaction. The destination account\u0027s balance did not increase (oldbalance_dest = 0.00 and newbalance_dest = 0.00), indicating the money left the visible system off-book. This pattern is a known fraud signature for transfers.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6351221,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 10,000,000 from account C1666917384 to account C779798347. The destination account\u0027s balance increased from 3,485,891.28 to 13,485,891.28, indicating the funds were received and booked properly. The destination account has a long history of varied transactions including multiple cash-ins and cash-outs, showing it is an active and established account rather than a thin or newly active account that mostly absorbs large drains. This pattern does not match typical fraud signatures such as immediate onward cash-outs or off-book transfers. Therefore, the transaction appears legitimate.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6361330,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 6361330 is a CASH_OUT of 111,362.72 from account C2091103725 to account C490449296. The origin account was drained from 5060.00 to 0.00. The destination account C490449296 had a balance increase from 321,340.15 to 432,702.87, indicating the funds were received. The destination account has a history of receiving large cash-ins and cash-outs, showing normal activity and no immediate suspicious onward movement. This pattern suggests a legitimate cash-out rather than fraud.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 6362348,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 6362348 is a CASH_OUT of 57040.65 from account C839142171 to account C1341565577. The origin account was fully drained by this transaction. The destination account C1341565577 had a previous CASH_IN transaction of a large amount (239367.50) but with no balance change, indicating it might be a special or intermediary account. However, the flagged transaction\u0027s destination balance increased from 0.00 to 57040.65, showing the funds were booked properly. The destination account then performed a CASH_OUT of the same amount, which is typical for a cash-out point. The destination account\u0027s history shows normal activity with large amounts and no suspicious immediate onward transfers or draining patterns. Therefore, this transaction looks like a legitimate cash-out and does not show signs of fraud.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    }
+  ],
+  "Misses": [
+    {
+      "Id": 1511358,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 1511358 is a CASH_OUT of 119,454.86 from account C1044668407 to account C1238137303. The origin account was fully drained by this transaction. The destination account C1238137303 received the amount, increasing its balance from 0.00 to 119,454.86. The account history of the destination shows multiple transactions with varied amounts and types (CASH_IN and CASH_OUT) over time, indicating normal activity and no immediate onward cash-out of the same amount. This pattern does not match typical fraud signatures such as immediate cash-out or off-book transfers at the destination. Therefore, the transaction appears legitimate and explainable.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3593089,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 3593089 is a CASH_OUT of 68230.32 from account C1513903676 to account C903739271. The origin account was fully drained by this transaction. The destination account C903739271 has a history of multiple CASH_IN and CASH_OUT transactions with varying amounts, indicating normal activity. The destination account balance increased appropriately after the flagged transaction, and subsequent transactions show continued activity with large amounts being cashed out. This pattern suggests the destination account is an active and established cash-out point, not a suspicious mule or off-book destination.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3600456,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 3600456 is a CASH_OUT of 273,408.94 from account C243815922 to account C227208955. The origin account was fully drained by this transaction. The destination account C227208955 had an old balance of 0 and a new balance of 273,408.94, indicating the funds were received. The destination account shows a history of multiple CASH_OUT transactions with increasing balances, indicating it is an active account that absorbs large amounts and cashes out subsequently. This pattern is consistent with normal activity rather than immediate money mule behavior or off-book transfers. Therefore, the transaction appears legitimate and not suspicious of fraud.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3849814,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 3849814 is a CASH_OUT of 181,647.66 from account C456239358 to account C444447676. The origin account was fully drained by this transaction. The destination account C444447676 had an old balance of 159,001.95 and a new balance of 340,649.62, which increased by about the amount received, indicating proper bookkeeping. The destination account has a history of varied transactions including CASH_IN and CASH_OUT with significant amounts, showing it is an active and established account rather than a thin or newly active account absorbing large drains. This pattern does not match typical fraud signatures such as immediate onward cash-outs or zero balance bookkeeping at the destination.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 5990459,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 34498.05 from account C1824510333 to account C731687431. The origin account was fully drained by this transaction. The destination account C731687431 had a balance increase from 0 to 34498.05, indicating the funds were received. The destination account\u0027s history shows only this transaction, which is a cash-in of the same amount. There is no immediate onward movement or suspicious activity from the destination account. This appears to be a legitimate cash-out to a single destination account with no signs of money mule or immediate cash-out onward transfer.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6020274,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 125,153.57 from account C1856719659 to account C1226867237. The origin account was fully drained, but the destination account\u0027s balance increased from 7,517.14 to 132,670.71, indicating the funds were received. The destination account has a history of normal activity, including a subsequent large TRANSFER of 312,741.69, which increased its balance further. This suggests the destination account is active and not a thin or newly-active account used solely to absorb large drains. Therefore, the transaction appears legitimate and not suspicious for fraud.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6040734,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 326,052.83 from account C1348697498 to account C499332323. The destination account C499332323 shows an increase in balance by the amount of the transaction, indicating the funds were received. The destination account has subsequent activity, including another CASH_OUT of 122,475.90 from a different origin account, showing it is an active account with varied transactions. This pattern does not indicate immediate onward cash-out or suspicious behavior typical of fraud. Therefore, the transaction appears legitimate.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6259916,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 274,125.77 from account C1814867638 to account C67323389. The origin account was fully drained by this transaction. The destination account C67323389 had a balance increase from 0 to 274,125.77, indicating the funds were received. The account history of the destination shows only this transaction, which is a cash-in from the flagged transaction. There is no immediate onward movement or suspicious activity from the destination account. This appears to be a legitimate cash-out to an active account, not a typical fraud pattern involving quick onward transfers or off-book movements.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6273158,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 52541.42 from account C2040719079 to account C1305749769. The origin account was fully drained by this transaction. The destination account C1305749769 had an old balance of 0 and a new balance of 52541.42, indicating the funds were received and booked properly. The destination account\u0027s recent history shows only this transaction, which is a single cash-out. There is no immediate onward movement of funds from the destination account, so it appears to be a legitimate cash-out rather than a money mule or fraud pattern.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6273172,
+      "Verdict": "NeedsMoreInfo",
+      "Detail": "More details on the nature of the subsequent CASH_IN transaction at step 690 on account C2041696205, and the activity pattern of the origin account C208900966 before the flagged transaction.",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 114,864.37 from account C208900966 to account C2041696205. The origin account is fully drained by this transaction. The destination account C2041696205 received this amount, increasing its balance from 0 to 114,864.37. However, the destination account\u0027s history shows a subsequent CASH_IN of 469,355.18 at step 690, where the old balance was 114,864.37 and the new balance was 0, which is unusual and unclear. This pattern is ambiguous because the destination account\u0027s balance behavior is inconsistent and may indicate suspicious activity, but more context is needed to determine if this is a normal cash-in or a suspicious movement of funds.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6351221,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 10,000,000 from account C1666917384 to account C779798347. The destination account\u0027s balance increased from 3,485,891.28 to 13,485,891.28, indicating the funds were received and booked properly. The destination account has a long history of varied transactions including multiple cash-ins and cash-outs, showing it is an active and established account rather than a thin or newly active account that mostly absorbs large drains. This pattern does not match typical fraud signatures such as immediate onward cash-outs or off-book transfers. Therefore, the transaction appears legitimate.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6362348,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction 6362348 is a CASH_OUT of 57040.65 from account C839142171 to account C1341565577. The origin account was fully drained by this transaction. The destination account C1341565577 had a previous CASH_IN transaction of a large amount (239367.50) but with no balance change, indicating it might be a special or intermediary account. However, the flagged transaction\u0027s destination balance increased from 0.00 to 57040.65, showing the funds were booked properly. The destination account then performed a CASH_OUT of the same amount, which is typical for a cash-out point. The destination account\u0027s history shows normal activity with large amounts and no suspicious immediate onward transfers or draining patterns. Therefore, this transaction looks like a legitimate cash-out and does not show signs of fraud.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    }
+  ]
+}

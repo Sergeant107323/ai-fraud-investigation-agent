@@ -1,0 +1,579 @@
+{
+  "Tag": "exp3-rag",
+  "Model": "gpt-4.1-mini",
+  "TimestampUtc": "2026-11-26T21:18:04.5321359Z",
+  "EvalSetSize": 50,
+  "Metrics": {
+    "Tp": 13,
+    "Fp": 0,
+    "Fn": 12,
+    "Tn": 25,
+    "NeedsMoreInfo": 0,
+    "Precision": 1,
+    "Recall": 0.52,
+    "Accuracy": 0.76,
+    "F1": 0.6842105263157895
+  },
+  "Cases": [
+    {
+      "Id": 365197,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account\u0027s balance increased by the transaction amount, indicating the funds were booked normally. The destination account has a history of many large incoming transactions from various origins, showing normal active behavior rather than suspicious immediate onward cash-outs or transfers. According to the playbook, a lone CASH_OUT with a normal destination account history is weak evidence of fraud and should not be escalated.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 415788,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a common legitimate behavior. The destination account (C151146868) shows a history of many large incoming transactions and does not immediately cash out the received funds. Instead, the destination account balance increases over time, indicating normal account activity rather than rapid onward cashing out typical of fraud. According to the playbook, a lone CASH_OUT with a normal active destination account is weak evidence of fraud and leans towards a clear decision.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 655991,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT where the origin account was fully drained, which is a known pattern that can be either legitimate or fraudulent. The destination account booked the full amount of 446,232.50, indicating the funds landed in a real account. The destination account has a history of multiple transactions, including cash-ins and cash-outs, showing normal activity rather than immediate onward movement of the funds. According to the playbook, a lone CASH_OUT with a destination account that shows normal activity and books the funds is weak evidence of fraud and leans towards legitimate behavior.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 771635,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT where the origin account was nearly emptied, which is a typical pattern for both legitimate and fraudulent cases. The destination account booked the incoming funds, increasing its balance accordingly. The destination account has a long history of receiving large amounts from various sources and does not immediately cash out or transfer the funds onward in a suspicious manner. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and leans towards being legitimate.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1030346,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER drains origin account fully and destination account does not book the funds, a strong fraud signature per playbook.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely, leaving its balance at zero. The destination account\u0027s balance remains zero before and after the transaction, indicating the funds did not land on any visible account\u0027s books. According to the fraud playbook, this pattern is a strong signature of account takeover and fraud, as legitimate transfers almost always show the destination account booking the funds.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 1034206,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER drains origin account fully but destination balance remains zero, a strong fraud signature per playbook.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely, leaving its balance at zero. The destination account\u0027s balance does not increase at all (old and new balances are zero), indicating the funds did not land on any visible account books. According to the fraud playbook, this pattern is a strong signature of account takeover and fraud, as legitimate transfers almost always show the destination balance increasing by the transfer amount. The destination account history shows multiple large incoming transfers and cash outs, consistent with suspicious activity.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 1092405,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER with origin drained and destination balance zero is a strong fraud signature indicating account takeover.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely (old balance 1,494,432.21 to new balance 0). The destination account\u0027s balance remains zero before and after the transfer, indicating the funds did not land on any visible account\u0027s books. According to the fraud playbook, this pattern is a strong signature of account takeover and fraud, as legitimate transfers almost always show the destination balance increasing by the transfer amount. The destination account history shows multiple incoming transfers and cash-outs, but the initial transfer in question did not book the funds, confirming the off-book movement of money.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 1132251,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a known pattern that triggers flags. However, the destination account shows a large increase in balance consistent with the amount received, indicating the funds were booked normally. The destination account has a long history of varied transactions, including many large cash-ins and cash-outs, suggesting it is an active and legitimate account. According to the playbook, a lone CASH_OUT draining an account is weak evidence of fraud and should not be escalated if the destination account activity appears normal. Therefore, this transaction appears to be a legitimate cash-out and should be cleared.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1277507,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a TRANSFER that fully drains the origin account C1964201054, leaving its balance at zero. The destination account C1919764117\u0027s balance increases by the exact amount transferred, indicating the funds were properly booked in the destination account. The destination account has a long history of receiving large amounts from various origins and does not immediately cash out the funds, suggesting normal activity rather than rapid laundering or mule behavior. According to the playbook, a TRANSFER with destination balances reflecting the amount transferred is a strong indicator of legitimate activity. Therefore, this transaction appears to be a legitimate transfer and not fraudulent.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1511358,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account has a history of multiple CASH_IN and CASH_OUT transactions with varying amounts, showing normal activity rather than immediate onward cash-outs of similar amounts. According to the playbook, a lone CASH_OUT with a destination that shows normal activity is weak evidence of fraud and should be cleared unless other suspicious signals are present.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 1542496,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of 309,091.49 which fully drains the origin account (balance goes from 11,896 to 0). This matches the account-takeover drain pattern. However, the destination account (C1832772579) books the full amount, increasing its balance from 0 to 309,091.49. The destination account has a long history of receiving large transfers and cash-ins, with no immediate onward cash-outs of similar amounts. This indicates the destination is an active account absorbing funds rather than quickly moving them onward, which is typical of legitimate activity. According to the playbook, a lone CASH_OUT drain with a normal active destination account is weak evidence of fraud and should lean towards Clear unless other suspicious signals appear. Therefore, this transaction looks explainable and benign.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1626540,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account has a history of multiple CASH_IN transactions and does not immediately cash out the received funds, showing normal activity rather than suspicious rapid onward movement. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and leans towards Clear.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 1719950,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a typical pattern for a full withdrawal. The destination account books the full amount received, indicating the funds landed in a real account. The destination account has a history of multiple transactions involving large amounts both incoming and outgoing, showing it is an active account with normal activity. According to the playbook, a lone CASH_OUT draining an account is weak evidence of fraud and the destination\u0027s normal activity supports a benign explanation. Therefore, the transaction looks explainable and not suspicious enough to escalate.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 2039276,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account has a long history of receiving large cash-ins from various accounts and does not immediately cash out or transfer the funds onward suspiciously. The destination account balance increases accordingly, indicating the funds are booked normally. According to the playbook, a lone CASH_OUT with a normal destination account history is weak evidence of fraud and should be cleared unless other suspicious patterns are present.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 2537920,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER drains origin account fully but destination balance remains zero, indicating off-book movement consistent with fraud.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely (old balance 96640.12 to new balance 0). The destination account\u0027s balance does not increase (old and new balance both 0), indicating the funds did not land in a visible account. According to the fraud playbook, this pattern is a strong indicator of fraud and account takeover, as legitimate transfers almost always show the destination balance increasing by the transfer amount.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 2634151,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT where the origin account was fully drained, which is a known pattern that can be either legitimate or fraudulent. The destination account booked the incoming funds, increasing its balance by the transaction amount, indicating the money landed in a real account. The destination account has a long history of varied transactions, including many large cash-ins and cash-outs, showing normal activity rather than immediate onward movement or suspicious behavior. According to the playbook, a lone CASH_OUT with a normal active destination account is weak evidence of fraud and leans towards being legitimate.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 3209720,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account to zero, which is a known fraud pattern. However, the destination account\u0027s balance increased by the exact amount transferred, indicating the funds were properly booked in the destination account. The destination account has a history of multiple large CASH_OUT transactions, showing normal activity of moving funds onward. This pattern aligns with legitimate behavior rather than fraud, as the money is not disappearing off-book and the destination account is actively used for cashing out funds. According to the playbook, this is a clear sign of a legitimate transfer despite the full drain of the origin account.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 3290998,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a TRANSFER where the origin account C1224428268 was fully drained from a balance of 161,737.29 to zero by transferring 1,258,076.93 to destination account C678651991. The destination account\u0027s balance increased accordingly from 4,850,011.33 to 6,108,088.25, indicating the funds were properly booked in the destination account. This matches the legitimate transfer pattern where the destination balance rises by about the amount transferred. The destination account has a history of many transactions including cash-ins and cash-outs, showing normal activity and no immediate suspicious cash-out of the transferred amount. According to the playbook, a TRANSFER with destination balances reflecting the amount transferred is a strong indicator of a legitimate transaction, and the destination account\u0027s activity does not suggest money mule or immediate cash-out behavior. Therefore, the transaction appears explainable and benign.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 3529478,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT where the origin account was nearly fully drained, which matches the account-takeover drain pattern. However, the destination account\u0027s balance increased by the transaction amount, indicating the funds were booked in the destination account. The destination account has a history of many large incoming transfers and cash-ins, showing it is an active account that absorbs large amounts regularly. According to the playbook, a lone CASH_OUT with a destination that books the funds and has normal activity is weak evidence of fraud and leans towards legitimate behavior. Therefore, the transaction is cleared as benign.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 3593089,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the incoming funds, increasing its balance by the transaction amount. The destination account has a history of multiple CASH_IN and CASH_OUT transactions with varying amounts, indicating normal activity rather than a suspicious immediate cash-out or money mule pattern. According to the playbook, a lone CASH_OUT with a normal destination account history is weak evidence of fraud and should not be escalated without stronger signals.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3600456,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account fully, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account has a history of multiple CASH_OUT transactions with increasing balances, showing normal activity rather than immediate onward cash-outs or suspicious behavior. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and should be cleared.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3849814,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account fully, which is a known pattern that triggers flags. However, the destination account\u0027s balance increased by the amount received, indicating the money was booked properly. The destination account has a history of multiple transactions, including cash-ins and cash-outs, showing normal activity rather than immediate onward movement of the entire amount. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and leans towards legitimate behavior.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3978290,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a common legitimate behavior. The destination account (C1623092700) has a history of receiving multiple large cash-ins and cash-outs, indicating normal active use rather than a suspicious mule or immediate onward cash-out pattern. The destination account balance changes reflect real bookkeeping of funds. According to the playbook, a lone CASH_OUT with a normal active destination account is weak evidence of fraud and should lean towards Clear.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 4224832,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account to zero, which is a typical fraud pattern. However, the destination account\u0027s balance increased by the exact amount of the transfer, indicating the funds were properly booked in the destination account. This matches the legitimate transfer pattern from the playbook. The destination account has a history of receiving and cashing out funds, but the transfer itself is properly recorded. Therefore, this transaction looks like a legitimate transfer rather than fraud.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 4551266,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account has a history of multiple CASH_IN and CASH_OUT transactions, showing normal active account behavior rather than a thin or newly-active suspicious account. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and leans towards Clear.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 4655323,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a known pattern that triggers flags but is not itself proof of fraud. The destination account\u0027s balance increased significantly by the amount of the cash out, indicating the funds were booked properly. The destination account has a history of multiple cash-ins and cash-outs with varying amounts, showing normal activity rather than immediate onward cash-out or suspicious behavior. According to the playbook, lone cash-outs with a normal destination account history are weak evidence of fraud and should generally be cleared unless other suspicious signals appear.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 4722448,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT where the origin account was fully drained, which is a common pattern for both legitimate and fraudulent transactions. The destination account\u0027s balance increased by the exact amount of the cash out, indicating the funds were properly booked in the destination account. The destination account has a history of many large cash-in and cash-out transactions, showing it is an active account with normal activity. There is no indication of immediate onward cash-out or suspicious behavior from the destination account. According to the playbook, a lone CASH_OUT with a destination account that books the funds and shows normal activity is weak evidence of fraud and should be cleared.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5643646,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a known pattern but not by itself suspicious. The destination account\u0027s balance increased by the full amount, indicating the money was booked normally. The destination account history shows no suspicious immediate onward cash-out or transfer. According to the playbook, a lone CASH_OUT draining an account is weak evidence of fraud and should not be escalated unless the destination shows suspicious behavior. Here, the destination appears normal and the transaction looks like a legitimate withdrawal.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5774004,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT where the origin account was fully drained, which matches the pattern flagged by the scoring layer. The destination account\u0027s balance increased by the amount of the cash out, indicating the funds were booked properly. According to the playbook, a lone CASH_OUT draining an account is weak evidence of fraud and is common in legitimate behavior. The destination account shows normal activity with no immediate suspicious onward movement of funds. Therefore, this transaction appears to be a legitimate cash withdrawal and does not warrant escalation.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5804690,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a common legitimate behavior. The destination account\u0027s balance increased by the exact amount of the cash out, indicating the funds were booked properly. The destination account has prior activity and is not newly active or thin, which reduces suspicion. According to the playbook, such cash outs with normal destination account behavior are weak evidence of fraud and lean towards being legitimate.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5822165,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a typical pattern for a full withdrawal. The destination account\u0027s balance increased by the amount of the transaction, indicating the funds were booked properly. The destination account had a recent large TRANSFER in before this CASH_OUT, showing normal activity rather than immediate onward cash-out or suspicious behavior. According to the playbook, a lone CASH_OUT draining an account is weak evidence of fraud and should not be escalated if the destination account shows normal activity and books the funds. Therefore, this transaction appears legitimate and can be cleared.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 5990459,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account\u0027s balance increased by the exact amount of the cash-out, indicating the funds were properly booked in the destination account. The destination account history shows no suspicious immediate onward movement of funds. According to the playbook, a lone CASH_OUT with a destination that books the funds is weak evidence of fraud and generally leans towards clear unless other suspicious patterns are present, which are not in this case.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6020274,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account completely, which is a known pattern that triggers flags. However, the destination account\u0027s balance increased by the exact amount of the cash out, indicating the funds were properly booked. The destination account has a history of receiving large transfers, including a subsequent large transfer from another origin, suggesting normal activity rather than immediate cashing out or suspicious forwarding of funds. According to the playbook, lone CASH_OUT drains are weak evidence of fraud and should not be escalated without stronger signals. The destination account appears active and legitimate, so this transaction looks like a normal customer withdrawal.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6020331,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER with full origin drain and zero destination balances is a known fraud signature indicating off-book money movement.",
+      "Reasoning": "The flagged transaction is a TRANSFER that fully drained the origin account (C1158527799) of its entire balance of 4,152,435.91. The destination account (C1983304819) did not book the incoming funds, as its balance remained zero before and after the transaction. According to the fraud playbook, this pattern is a strong indicator of fraud, specifically an account takeover drain where the money leaves the visible system off-book. This is a known fraud signature for TRANSFER transactions with zero destination balances after a full origin drain.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6040734,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account\u0027s history shows normal activity, including a later CASH_OUT of a smaller amount from a different origin, which does not indicate immediate onward movement of the full amount. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and leans towards being legitimate.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6046089,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER drains origin account fully and destination account does not book funds, indicating off-book movement consistent with account takeover fraud.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely, leaving its balance at zero. The destination account\u0027s balance remains zero before and after the transfer, indicating the funds did not land in a visible account but left the observable system off-book. According to the fraud playbook, this pattern is a strong indicator of account takeover and fraud, as legitimate transfers almost always show the destination account booking the funds.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6055135,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER drains origin account fully and destination account balance remains zero, a strong fraud signature per playbook.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely, leaving its balance at zero. The destination account\u0027s balance remains zero before and after the transaction, indicating the funds did not land on any visible account\u0027s books. According to the fraud playbook, this pattern is a strong signature of account takeover and fraud, as legitimate transfers almost always show the destination balance increasing by the transfer amount.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6160909,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER with full origin drain and zero destination balances is a known fraud signature of account takeover.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely, leaving its balance at zero. The destination account\u0027s balance remains zero before and after the transfer, indicating the funds did not land on any visible account books. According to the fraud playbook, this pattern is a strong signature of account takeover and fraud, as legitimate transfers show the destination balance increasing by the transfer amount. This evidence strongly supports escalation for fraud investigation.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6187839,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER with full origin drain and zero destination balance is a known fraud signature indicating off-book money movement.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely, leaving its balance at zero. The destination account\u0027s balance remains zero before and after the transaction, indicating the funds did not land on any visible account\u0027s books. According to the fraud playbook, this pattern is a strong signature of fraud, specifically an account takeover where the money leaves the observable system off-book. This is a clear fraud signal for flagged TRANSFERs with zero destination balances.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6193191,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a known pattern but not definitive of fraud on its own. The destination account has a history of receiving large cash-ins and cash-outs, indicating normal activity rather than a suspicious mule or immediate onward cash-out. The destination account\u0027s balance increases appropriately with the transaction amount, showing the funds were booked normally. According to the playbook, such a scenario is typical of legitimate behavior and does not warrant escalation.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 6259916,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of the entire balance of the origin account (274,125.77), leaving it at zero. The destination account\u0027s balance increased by the same amount, indicating the funds were booked in the destination account. According to the playbook, a lone CASH_OUT draining an account is weak evidence of fraud, as legitimate full withdrawals look similar. The destination account shows no suspicious immediate onward movement of funds. Therefore, this transaction appears to be a legitimate cash-out and not fraudulent.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6272955,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER fully drains origin account with destination balance zero, a strong fraud signature per playbook.",
+      "Reasoning": "The flagged transaction is a TRANSFER that fully drains the origin account (C991826252) from a balance of 2,571,605.04 to zero. The destination account (C2045424554) shows no increase in balance (old and new balances are zero), indicating the funds did not land on any visible account\u0027s books. According to the fraud playbook, this pattern is a strong signature of fraud, specifically an account-takeover drain where the money leaves the observable system off-book. This is a reliable tell to escalate the case for further investigation.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6273158,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT where the origin account was fully drained, which is a common legitimate behavior. The destination account\u0027s balance increased by the exact amount of the cash out, indicating the funds were properly booked in the destination account. The destination account history shows no suspicious immediate onward movement of funds. According to the playbook, a lone CASH_OUT with these characteristics is weak evidence of fraud and generally considered legitimate unless other suspicious patterns are present.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6273172,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account has a history of receiving large CASH_IN transactions and does not immediately cash out the funds, suggesting normal activity rather than a money mule or fraud pattern. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and should be cleared.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6281491,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER fully drains origin account and destination balance remains zero, a strong fraud signature per playbook.",
+      "Reasoning": "The flagged transaction is a TRANSFER that fully drained the origin account (C142345179) from a balance of 1,517,771.48 to zero. The destination account (C1700658534) did not book the incoming funds, as its balance remained zero before and after the transaction. According to the fraud playbook, this pattern is a strong indicator of fraud, specifically an account takeover and off-book transfer, since legitimate transfers show the destination account balance increasing by the transferred amount. This is a clear fraud signature.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6281822,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER with origin drained and destination balance zero is a known fraud signature indicating off-book movement of funds.",
+      "Reasoning": "The flagged transaction is a TRANSFER that drains the origin account completely, leaving its balance at zero. The destination account\u0027s balance remains zero before and after the transaction, indicating the funds did not land in a visible account. According to the fraud playbook, this pattern is a strong signature of fraud, specifically an account-takeover drain where the money leaves the observable system off-book. This is a clear fraud signal for a TRANSFER type transaction.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6307805,
+      "Verdict": "Escalate",
+      "Detail": "TRANSFER fully drains origin account with destination balance unchanged at zero, a strong fraud signature per playbook.",
+      "Reasoning": "The flagged transaction is a TRANSFER that fully drains the origin account (C1744276151) of its entire balance (537025.01). The destination account (C38221870) does not show any increase in balance after the transfer, indicating the funds did not land on any visible account\u0027s books. According to the fraud playbook, this pattern is a strong signature of account takeover and fraud, as legitimate transfers almost always show the destination balance increasing by the transfer amount. This is a classic off-book transfer indicating potential fraud.",
+      "ActualFraud": true,
+      "PredictedFraud": true,
+      "Correct": true
+    },
+    {
+      "Id": 6351221,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account fully, which is a common legitimate behavior. The destination account\u0027s history shows it is an active account with varied transactions, including multiple cash-ins and cash-outs over time, indicating normal activity. The destination account\u0027s balance increased appropriately with the incoming funds, and there is no immediate onward cash-out of the same amount. According to the playbook, a lone CASH_OUT with a normal active destination account is weak evidence of fraud and should be cleared unless other suspicious signals are present, which are not in this case.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6361330,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account to zero, which is a typical pattern for a full withdrawal. The destination account balance increased by the exact amount withdrawn, indicating the funds were properly booked. The destination account has a history of receiving large cash-outs and does not immediately move the funds onward suspiciously. According to the playbook, a lone CASH_OUT draining an account is weak evidence of fraud and the destination\u0027s normal activity supports a legitimate transaction.",
+      "ActualFraud": false,
+      "PredictedFraud": false,
+      "Correct": true
+    },
+    {
+      "Id": 6362348,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the incoming funds, indicating the money landed in a real account. The destination account has prior activity including a large CASH_IN, showing it is an active account, not a newly created or thin account. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and should be cleared unless other suspicious signals are present, which are not in this case.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    }
+  ],
+  "Misses": [
+    {
+      "Id": 1511358,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account has a history of multiple CASH_IN and CASH_OUT transactions with varying amounts, showing normal activity rather than immediate onward cash-outs of similar amounts. According to the playbook, a lone CASH_OUT with a destination that shows normal activity is weak evidence of fraud and should be cleared unless other suspicious signals are present.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3593089,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the incoming funds, increasing its balance by the transaction amount. The destination account has a history of multiple CASH_IN and CASH_OUT transactions with varying amounts, indicating normal activity rather than a suspicious immediate cash-out or money mule pattern. According to the playbook, a lone CASH_OUT with a normal destination account history is weak evidence of fraud and should not be escalated without stronger signals.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3600456,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account fully, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account has a history of multiple CASH_OUT transactions with increasing balances, showing normal activity rather than immediate onward cash-outs or suspicious behavior. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and should be cleared.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 3849814,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account fully, which is a known pattern that triggers flags. However, the destination account\u0027s balance increased by the amount received, indicating the money was booked properly. The destination account has a history of multiple transactions, including cash-ins and cash-outs, showing normal activity rather than immediate onward movement of the entire amount. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and leans towards legitimate behavior.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 5990459,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account\u0027s balance increased by the exact amount of the cash-out, indicating the funds were properly booked in the destination account. The destination account history shows no suspicious immediate onward movement of funds. According to the playbook, a lone CASH_OUT with a destination that books the funds is weak evidence of fraud and generally leans towards clear unless other suspicious patterns are present, which are not in this case.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6020274,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account completely, which is a known pattern that triggers flags. However, the destination account\u0027s balance increased by the exact amount of the cash out, indicating the funds were properly booked. The destination account has a history of receiving large transfers, including a subsequent large transfer from another origin, suggesting normal activity rather than immediate cashing out or suspicious forwarding of funds. According to the playbook, lone CASH_OUT drains are weak evidence of fraud and should not be escalated without stronger signals. The destination account appears active and legitimate, so this transaction looks like a normal customer withdrawal.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6040734,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account\u0027s history shows normal activity, including a later CASH_OUT of a smaller amount from a different origin, which does not indicate immediate onward movement of the full amount. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and leans towards being legitimate.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6259916,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT of the entire balance of the origin account (274,125.77), leaving it at zero. The destination account\u0027s balance increased by the same amount, indicating the funds were booked in the destination account. According to the playbook, a lone CASH_OUT draining an account is weak evidence of fraud, as legitimate full withdrawals look similar. The destination account shows no suspicious immediate onward movement of funds. Therefore, this transaction appears to be a legitimate cash-out and not fraudulent.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6273158,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT where the origin account was fully drained, which is a common legitimate behavior. The destination account\u0027s balance increased by the exact amount of the cash out, indicating the funds were properly booked in the destination account. The destination account history shows no suspicious immediate onward movement of funds. According to the playbook, a lone CASH_OUT with these characteristics is weak evidence of fraud and generally considered legitimate unless other suspicious patterns are present.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6273172,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the full amount, indicating the funds landed in a real account. The destination account has a history of receiving large CASH_IN transactions and does not immediately cash out the funds, suggesting normal activity rather than a money mule or fraud pattern. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and should be cleared.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6351221,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that drains the origin account fully, which is a common legitimate behavior. The destination account\u0027s history shows it is an active account with varied transactions, including multiple cash-ins and cash-outs over time, indicating normal activity. The destination account\u0027s balance increased appropriately with the incoming funds, and there is no immediate onward cash-out of the same amount. According to the playbook, a lone CASH_OUT with a normal active destination account is weak evidence of fraud and should be cleared unless other suspicious signals are present, which are not in this case.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    },
+    {
+      "Id": 6362348,
+      "Verdict": "Clear",
+      "Detail": "",
+      "Reasoning": "The flagged transaction is a CASH_OUT that fully drains the origin account, which is a common legitimate behavior. The destination account booked the incoming funds, indicating the money landed in a real account. The destination account has prior activity including a large CASH_IN, showing it is an active account, not a newly created or thin account. According to the playbook, a lone CASH_OUT with a destination that books the funds and shows normal activity is weak evidence of fraud and should be cleared unless other suspicious signals are present, which are not in this case.",
+      "ActualFraud": true,
+      "PredictedFraud": false,
+      "Correct": false
+    }
+  ]
+}
