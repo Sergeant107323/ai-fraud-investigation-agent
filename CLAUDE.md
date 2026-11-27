@@ -249,9 +249,16 @@ reliability, evals), built on backend strengths - not Python/ML.
     `playbookRetrieved` added alongside `playbookCitation` (see `docs/STEP7_api_contract.md`).
   - INTEGRATION DONE 2026-11-27: both branches merged to `main` (no conflicts; `global.json` identical),
     all 4 new projects added to `FraudAgent.slnx`, whole solution builds clean, `dotnet test` = 52 green
-    (34 Api + 18 Dashboard), pushed. NOT yet done: running API + Dashboard together live end-to-end
-    (tests use a canned OpenAI handler + mock API client). The `feature/api` / `feature/dashboard`
-    worktrees still exist and can be removed.
+    (34 Api + 18 Dashboard), pushed. The `feature/api` / `feature/dashboard` worktrees still exist and
+    can be removed.
+  - LIVE E2E VERIFIED 2026-11-27: Dashboard now defaults to the real API in dev
+    (`FraudApi:BaseUrl=http://localhost:5080/` in `appsettings.Development.json`; CLI/env override still
+    works). API on :5080, Dashboard on :5056 (`ASPNETCORE_ENVIRONMENT=Development dotnet run --project ...`).
+    Contract matched end-to-end with NO fixes on either side: list (`flaggedOnly=true` total=1,190,094 filtered
+    / `false` total=6,362,620, camelCase fields, balances render), investigate id=3 prompt+rag -> Escalate
+    (rag: playbookRetrieved=true + citation), truth -> isFraud=true, 400/404 on bad input. Clicked through the
+    UI (built-in browser): RAG -> "Escalate · caught fraud · Playbook retrieved", Truth -> "FRAUD". Blazor
+    Server => API calls are server-to-server, so CORS is not exercised (configured anyway).
 
 ## How we work
 - **Step specs live in `docs/STEPx_*.md` - read the relevant one before implementing a step.**
