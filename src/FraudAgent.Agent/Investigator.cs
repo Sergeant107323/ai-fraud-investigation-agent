@@ -1,9 +1,12 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
 using FraudAgent.Agent.Domain;
+using FraudAgent.Agent.Policy;
 using FraudAgent.Agent.Rag;
 using FraudAgent.Agent.Tools;
 
@@ -39,7 +42,16 @@ public sealed class Investigator
         // RAG: when a playbook store is supplied, expose the SearchPlaybook retrieval tool.
         if (playbook is not null)
             builder.Plugins.AddFromObject(new PlaybookSearchPlugin(playbook, verbose), "Playbook");
+        // Console audit log: show POLICY ALLOW (Information) in verbose runs, only POLICY BLOCK
+        // (Warning) in quiet eval runs so 50 cases do not spam.
+        builder.Services.AddLogging(b => b
+            .AddSimpleConsole(o => o.SingleLine = true)
+            .SetMinimumLevel(verbose ? LogLevel.Information : LogLevel.Warning));
         _kernel = builder.Build();
+
+        // POLICY GATE: every tool call passes the no-leakage allow-list filter (block + log).
+        _kernel.FunctionInvocationFilters.Add(
+            new NoLeakagePolicyFilter(_kernel.LoggerFactory.CreateLogger<NoLeakagePolicyFilter>()));
 
         _logger = new InvocationLogger(verbose);
         _kernel.AutoFunctionInvocationFilters.Add(_logger);

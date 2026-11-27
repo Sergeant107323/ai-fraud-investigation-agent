@@ -24,6 +24,10 @@ reliability, evals), built on backend strengths - not Python/ML.
 - **Tools:** plain C# functions over Postgres (e.g. GetTransaction, GetAccountHistory).
 - **Retrieval (later):** RAG over a fraud-pattern playbook + past case reports (pgvector).
 - **Eval:** compare the agent's verdict against `transaction_labels` (precision / recall).
+- **Policy Gate:** a Semantic Kernel `IFunctionInvocationFilter` (`Policy/NoLeakagePolicyFilter.cs`)
+  enforces a tool allow-list (`GetTransaction`, `GetAccountHistory`, `SearchPlaybook`); any other
+  tool call is blocked (`PolicyViolationException`) and logged. Block/allow log lines are the
+  audit trail. Defense-in-depth over the structural no-leakage separation (labels are not a tool).
 
 ## Stack
 - .NET 11 / C# 15. **Verified 2026-11-26:** SDK 11.0.100 (GA) installed via winget;
@@ -207,6 +211,15 @@ reliability, evals), built on backend strengths - not Python/ML.
     CASH_OUT recall. Real CASH_OUT fraud needs data PaySim doesn't carry (device/IP, velocity,
     account-graph, KYC age). This is a dataset limit, not a model failure - and a legitimate
     portfolio finding. We do NOT chase CASH_OUT further.
+- [ ] Step 7 - API + Blazor dashboard (parallel worktrees), Policy Gate
+  - Policy Gate DONE 2026-11-27 on `main`: `Policy/NoLeakagePolicyFilter.cs` (SK
+    `IFunctionInvocationFilter`, allow-list GetTransaction/GetAccountHistory/SearchPlaybook,
+    block+log via ILogger) + `PolicyViolationException`, registered on the kernel in
+    `Investigator.cs`. Verified: real id=3 investigation logs `POLICY ALLOW: ...` for each tool
+    and still returns a verdict; a non-allow-listed dummy tool logs `POLICY BLOCK` and is rejected.
+  - TODO (worktrees, not built yet): `feature/api` (`../fraud-api`) Minimal API over the existing
+    scorer + Investigator (prompt/rag modes) + separate `truth` endpoint; `feature/dashboard`
+    (`../fraud-ui`) Blazor. Frozen contract in `docs/STEP7_api_contract.md`. Merge both to main when green.
 
 ## How we work
 - **Step specs live in `docs/STEPx_*.md` - read the relevant one before implementing a step.**
