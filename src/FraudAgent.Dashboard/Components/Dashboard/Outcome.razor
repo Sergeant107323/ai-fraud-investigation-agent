@@ -1,0 +1,20 @@
+@* Agent vs reality for one verdict, scored like the eval harness:
+   Escalate => "fraud", Clear / NeedsMoreInfo => "not fraud". *@
+
+<span class="outcome @(Correct ? "ok" : "miss")">@Label</span>
+
+@code {
+    [Parameter, EditorRequired] public Verdict Verdict { get; set; }
+    [Parameter, EditorRequired] public bool IsFraud { get; set; }
+
+    private bool SaysFraud => Verdict == Verdict.Escalate;
+    private bool Correct => SaysFraud == IsFraud;
+
+    private string Label => (SaysFraud, IsFraud) switch
+    {
+        (true, true) => "✓ caught fraud",
+        (false, false) => "✓ correctly cleared",
+        (true, false) => "✗ false alarm",
+        (false, true) => "✗ missed fraud",
+    };
+}

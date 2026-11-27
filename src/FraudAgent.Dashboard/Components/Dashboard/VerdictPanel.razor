@@ -1,0 +1,56 @@
+@* One agent investigation: spinner while running, then verdict + detail + reasoning + evidence
+   (+ playbook citation in RAG mode). Once truth is known, shows whether the agent was right. *@
+
+<section class="panel">
+    <h3>@Title</h3>
+
+    @if (Slot.Loading)
+    {
+        <p class="muted"><Spinner /> Investigating…</p>
+    }
+    else if (Slot.Error is not null)
+    {
+        <p class="error">@Slot.Error</p>
+    }
+    else if (Slot.Value is { } result)
+    {
+        <div class="verdict-line">
+            <VerdictBadge Verdict="result.Verdict" />
+            @if (Truth is not null)
+            {
+                <Outcome Verdict="result.Verdict" IsFraud="Truth.IsFraud" />
+            }
+        </div>
+        <p class="verdict-detail">@result.VerdictDetail</p>
+
+        <h4>Reasoning</h4>
+        <p class="reasoning">@result.Reasoning</p>
+
+        @if (result.Evidence.Count > 0)
+        {
+            <h4>Evidence</h4>
+            <ul class="evidence">
+                @foreach (var item in result.Evidence)
+                {
+                    <li><code>@item</code></li>
+                }
+            </ul>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(result.PlaybookCitation))
+        {
+            <h4>Playbook citation</h4>
+            <blockquote class="citation">@result.PlaybookCitation</blockquote>
+        }
+    }
+    else
+    {
+        <p class="muted">Not run yet.</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public AsyncSlot<InvestigationResult> Slot { get; set; } = default!;
+    [Parameter] public TruthResult? Truth { get; set; }
+}

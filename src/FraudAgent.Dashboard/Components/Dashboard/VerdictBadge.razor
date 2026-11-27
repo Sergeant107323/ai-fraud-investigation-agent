@@ -1,0 +1,18 @@
+<span class="badge @CssClass">@Text</span>
+
+@code {
+    [Parameter, EditorRequired] public Verdict Verdict { get; set; }
+
+    private string CssClass => Verdict switch
+    {
+        Verdict.Escalate => "badge-escalate",
+        Verdict.Clear => "badge-clear",
+        _ => "badge-nmi",
+    };
+
+    private string Text => Verdict switch
+    {
+        Verdict.NeedsMoreInfo => "Needs more info",
+        _ => Verdict.ToString(),
+    };
+}
