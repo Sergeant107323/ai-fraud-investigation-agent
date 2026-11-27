@@ -20,8 +20,15 @@
             {
                 <Outcome Verdict="result.Verdict" IsFraud="Truth.IsFraud" />
             }
+            @if (result.PlaybookRetrieved)
+            {
+                <span class="badge badge-retrieved" title="SearchPlaybook was invoked during this investigation">Playbook retrieved</span>
+            }
         </div>
-        <p class="verdict-detail">@result.VerdictDetail</p>
+        @if (!string.IsNullOrWhiteSpace(result.VerdictDetail))
+        {
+            <p class="verdict-detail">@result.VerdictDetail</p>
+        }
 
         <h4>Reasoning</h4>
         <p class="reasoning">@result.Reasoning</p>

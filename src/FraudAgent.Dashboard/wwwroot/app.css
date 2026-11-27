@@ -130,6 +130,7 @@ select { padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); 
 .badge-escalate { background: var(--esc-bg); color: var(--esc-fg); }
 .badge-clear { background: var(--clr-bg); color: var(--clr-fg); }
 .badge-nmi { background: var(--nmi-bg); color: var(--nmi-fg); }
+.badge-retrieved { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
 /* Truth is deliberately a different shape/weight from agent verdicts: solid, squared, uppercase. */
 .badge-truth-fraud, .badge-truth-legit { border-radius: 4px; padding: 4px 12px; font-size: 13px; letter-spacing: .08em; }
 .badge-truth-fraud { background: var(--fraud-bg); color: var(--fraud-fg); }

@@ -206,7 +206,14 @@ public sealed class MockFraudApiClient : IFraudApiClient
                             "No drain, no off-book destination - nothing suspicious.";
             }
 
-            return new InvestigationResult(tx.Id, mode.ToWire(), verdict, detail, reasoning, evidence, citation);
+            // Ratified contract: verdictDetail is null for Clear. In rag mode the fake agent only
+            // consults the playbook for scorer-flagged rows, so ordinary rows show
+            // playbookRetrieved=false with no citation (rag citation "may be null").
+            return new InvestigationResult(
+                tx.Id, mode.ToWire(), verdict,
+                VerdictDetail: verdict == Verdict.Clear ? null : detail,
+                reasoning, evidence, citation,
+                PlaybookRetrieved: rag && tx.Flagged);
         }
     }
 }

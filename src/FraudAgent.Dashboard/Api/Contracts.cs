@@ -55,14 +55,20 @@ public static class InvestigationModeExtensions
 }
 
 /// <summary>Response of <c>POST /api/transactions/{id}/investigate?mode=...</c>.</summary>
+/// <remarks>
+/// Ratified 2026-11-27: <c>verdictDetail</c> is the Escalate reason | NeedsMoreInfo missing |
+/// null for Clear. <c>playbookCitation</c> is null for prompt and may be null for rag.
+/// <c>playbookRetrieved</c> is true iff SearchPlaybook was actually invoked (false for prompt).
+/// </remarks>
 public sealed record InvestigationResult(
     long TransactionId,
     string Mode,
     Verdict Verdict,
-    string VerdictDetail,
+    string? VerdictDetail,
     string Reasoning,
     IReadOnlyList<string> Evidence,
-    string? PlaybookCitation); // null when mode=prompt
+    string? PlaybookCitation,
+    bool PlaybookRetrieved);
 
 /// <summary>Response of <c>GET /api/transactions/{id}/truth</c>. Shown to the human only.</summary>
 public sealed record TruthResult(long TransactionId, bool IsFraud);
