@@ -31,12 +31,18 @@ public sealed class InvestigationService(AgentSettings settings, PlaybookStore p
         };
 
         var result = await investigator.InvestigateAsync(id);
-        return ToResponse(result.Report, mode);
+        return ToResponse(result, mode);
     }
 
     // Domain union -> flat wire DTO (the union stays on the domain side of this line).
-    private static InvestigationResponse ToResponse(CaseReport r, InvestigationMode mode)
+    private static InvestigationResponse ToResponse(InvestigationResult result, InvestigationMode mode)
     {
+        var r = result.Report;
+        // Observability, not an agent change: ToolsInvoked is recorded by Investigator's existing
+        // SK auto-function-invocation filter ("Plugin.Function" per actual call).
+        var retrieved = mode == InvestigationMode.Rag
+            && result.ToolsInvoked.Any(t => t.EndsWith(".SearchPlaybook", StringComparison.Ordinal));
+
         var (verdict, detail) = r.Verdict switch
         {
             Clear => ("Clear", (string?)null),
@@ -51,7 +57,8 @@ public sealed class InvestigationService(AgentSettings settings, PlaybookStore p
             VerdictDetail: detail,
             Reasoning: r.Reasoning,
             Evidence: r.Evidence,
-            PlaybookCitation: mode == InvestigationMode.Rag ? ExtractCitation(r) : null);
+            PlaybookCitation: mode == InvestigationMode.Rag ? ExtractCitation(r) : null,
+            PlaybookRetrieved: retrieved);
     }
 
     // The agent's structured output has no dedicated citation field (changing it would change

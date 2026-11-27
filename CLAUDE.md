@@ -225,7 +225,9 @@ reliability, evals), built on backend strengths - not Python/ML.
     request (it holds per-call state). `flagged` badge = `ScoringService.FlagPredicateSql` (single-sourced).
     List totals cached per filter (first call ~10s COUNT, then ms). `playbookCitation` = the sentence
     in the agent's reasoning/evidence mentioning the playbook (null if none / mode=prompt);
-    `verdictDetail` = Escalate reason | NeedsMoreInfo missing | null for Clear. Truth: `TruthQueries`
+    `verdictDetail` = Escalate reason | NeedsMoreInfo missing | null for Clear (ratified);
+    `playbookRetrieved` = SearchPlaybook appeared in `InvestigationResult.ToolsInvoked`
+    (SK auto-invoke filter; false for prompt). Truth: `TruthQueries`
     is the ONLY API code reading `transaction_labels`, used only by `Endpoints/TruthEndpoints.cs`.
     CORS: `Cors:Origins` + any loopback origin in Development. Shares the Agent's UserSecretsId.
     VERIFIED: build 0 warnings; list (flaggedOnly total 1,190,094 / all 6,362,620), id=3 prompt ->

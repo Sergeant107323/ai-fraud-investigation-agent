@@ -20,7 +20,8 @@ public sealed record InvestigationResponse(
     string? VerdictDetail,          // Escalate reason / NeedsMoreInfo missing; null for Clear
     string Reasoning,
     IReadOnlyList<string> Evidence,
-    string? PlaybookCitation);      // null when mode=prompt
+    string? PlaybookCitation,       // null when mode=prompt
+    bool PlaybookRetrieved);        // true iff SearchPlaybook was invoked this run; false for prompt
 
 // 3. GET /api/transactions/{id}/truth - UI-only, never reaches the agent.
 public sealed record TruthResponse(long TransactionId, bool IsFraud);
