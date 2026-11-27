@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Same id as FraudAgent.Agent: the API reuses the secrets already set there
+         (OpenAI:ApiKey, ConnectionStrings:FraudDb). Nothing secret lives in-repo. -->
+    <UserSecretsId>829ddcd1-9003-4879-820c-7c4a7f5c26ae</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FraudAgent.Agent\FraudAgent.Agent.csproj" />
+  </ItemGroup>
+
+</Project>

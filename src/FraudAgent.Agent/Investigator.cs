@@ -29,6 +29,22 @@ public sealed class Investigator
 
     public Investigator(string model, string apiKey, string connString, bool verbose = true,
         string? extraGuidance = null, PlaybookStore? playbook = null)
+        : this(b => b.AddOpenAIChatCompletion(modelId: model, apiKey: apiKey),
+               connString, verbose, extraGuidance, playbook)
+    {
+    }
+
+    // Additive overload: the caller supplies the chat model (the API's DI-registered service, or a
+    // canned fake in tests). Same kernel, tools, Policy Gate and prompts as the constructor above -
+    // only where the IChatCompletionService comes from differs.
+    public Investigator(IChatCompletionService chat, string connString, bool verbose = true,
+        string? extraGuidance = null, PlaybookStore? playbook = null)
+        : this(b => b.Services.AddSingleton(chat), connString, verbose, extraGuidance, playbook)
+    {
+    }
+
+    private Investigator(Action<IKernelBuilder> addChat, string connString, bool verbose,
+        string? extraGuidance, PlaybookStore? playbook)
     {
         _verbose = verbose;
         // Baseline uses the unmodified prompt; experiments append a fixed hint (see Experiments).
@@ -37,7 +53,7 @@ public sealed class Investigator
             : BaseSystemPrompt + "\n\n" + extraGuidance;
 
         var builder = Kernel.CreateBuilder();
-        builder.AddOpenAIChatCompletion(modelId: model, apiKey: apiKey);
+        addChat(builder);
         builder.Plugins.AddFromObject(new TransactionTools(connString, verbose), "Transactions");
         // RAG: when a playbook store is supplied, expose the SearchPlaybook retrieval tool.
         if (playbook is not null)

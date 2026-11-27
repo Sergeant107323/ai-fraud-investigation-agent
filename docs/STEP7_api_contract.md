@@ -42,12 +42,17 @@ FROZEN boundary between two parallel agents (backend + frontend); both build aga
   "verdictDetail": "Full account drain with off-book destination",
   "reasoning": "Origin fully drained in a single TRANSFER; destination balances stay zero...",
   "evidence": ["amount == oldBalanceOrig", "newBalanceOrig == 0", "dest balances == 0"],
-  "playbookCitation": "According to the fraud playbook, this is an account-takeover signature"
-                                               // null when mode=prompt
+  "playbookCitation": "According to the fraud playbook, this is an account-takeover signature",
+                                               // null when mode=prompt; may be null in rag
+  "playbookRetrieved": true                    // true iff SearchPlaybook was invoked; false for prompt
 }
 ```
 - Reuses the existing exp2 / exp3 investigation paths. Verdict union stays in the domain;
   the API emits a flat DTO.
+- Ratified 2026-11-27 (analyst): `verdictDetail` = Escalate reason | NeedsMoreInfo missing |
+  `null` for Clear. `playbookCitation` is derived post-hoc (the sentence in which the agent
+  references the playbook; the agent's structured output is unchanged). `playbookRetrieved`
+  (added) comes from the SK invocation log - observability, not an agent change.
 - Synchronous for the demo (button -> spinner -> result). In production this is an async
   consumer off a broker (noted in README, not built here).
 
