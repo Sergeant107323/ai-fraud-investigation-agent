@@ -211,14 +211,14 @@ reliability, evals), built on backend strengths - not Python/ML.
     CASH_OUT recall. Real CASH_OUT fraud needs data PaySim doesn't carry (device/IP, velocity,
     account-graph, KYC age). This is a dataset limit, not a model failure - and a legitimate
     portfolio finding. We do NOT chase CASH_OUT further.
-- [ ] Step 7 - API + Blazor dashboard (parallel worktrees), Policy Gate
+- [x] Step 7 - API + Blazor dashboard (parallel worktrees), Policy Gate
   - Policy Gate DONE 2026-11-27 on `main`: `Policy/NoLeakagePolicyFilter.cs` (SK
     `IFunctionInvocationFilter`, allow-list GetTransaction/GetAccountHistory/SearchPlaybook,
     block+log via ILogger) + `PolicyViolationException`, registered on the kernel in
     `Investigator.cs`. Verified: real id=3 investigation logs `POLICY ALLOW: ...` for each tool
     and still returns a verdict; a non-allow-listed dummy tool logs `POLICY BLOCK` and is rejected.
-  - API DONE 2026-11-27 on `feature/api` (NOT merged): `src/FraudAgent.Api` (Minimal API, refs
-    FraudAgent.Agent, NOT in the slnx yet - wire after merge). Run:
+  - API DONE 2026-11-27 (merged to main): `src/FraudAgent.Api` (Minimal API, refs
+    FraudAgent.Agent, now in the solution). Run:
     `dotnet run --project src/FraudAgent.Api` -> http://localhost:5080. Reuses existing services
     unchanged (zero edits in FraudAgent.Agent): mode=prompt = `Investigator` + `Experiments.Exp2Grounded`,
     mode=rag = `Investigator` + `Experiments.RagInstruction` + `PlaybookStore`; one Investigator per
@@ -234,7 +234,7 @@ reliability, evals), built on backend strengths - not Python/ML.
     Escalate (no citation), rag -> Escalate + citation, truth -> isFraud=true; server log shows
     `POLICY ALLOW` for GetTransaction/GetAccountHistory/SearchPlaybook; 400/404 on bad input.
   - TESTS 2026-11-27 on `feature/api`: `tests/FraudAgent.Api.Tests` (xunit v3 on
-    Microsoft.Testing.Platform; root `global.json` opts `dotnet test` into MTP; NOT in slnx).
+    Microsoft.Testing.Platform; root `global.json` opts `dotnet test` into MTP; in the solution).
     Run: `dotnet test --project tests/FraudAgent.Api.Tests` (needs the local Postgres up + loaded).
     34 green, NO real OpenAI: the injected IChatCompletionService is the real SK
     `OpenAIChatCompletionService` over a canned HttpMessageHandler (scripted tool calls + final
@@ -243,8 +243,15 @@ reliability, evals), built on backend strengths - not Python/ML.
     ctor (old ctor unchanged, delegates); API registers OpenAIChatCompletionService in DI.
     No-leakage tests observe REAL SQL via Npgsql's ActivitySource (`SqlCapture`): investigate
     touches only `transactions` (+`playbook_chunks` for rag); `transaction_labels` only on truth.
-  - TODO: `feature/dashboard`
-    (`../fraud-ui`) Blazor. Frozen contract in `docs/STEP7_api_contract.md`. Merge both to main when green.
+  - DASHBOARD DONE 2026-11-27 (merged to main): `src/FraudAgent.Dashboard` Blazor against the frozen
+    contract (`IFraudApiClient` with Mock + Http clients; compare view prompt|rag|truth); bUnit tests
+    `src/FraudAgent.Dashboard.Tests` (18 green). Contract extended + ratified by both sides:
+    `playbookRetrieved` added alongside `playbookCitation` (see `docs/STEP7_api_contract.md`).
+  - INTEGRATION DONE 2026-11-27: both branches merged to `main` (no conflicts; `global.json` identical),
+    all 4 new projects added to `FraudAgent.slnx`, whole solution builds clean, `dotnet test` = 52 green
+    (34 Api + 18 Dashboard), pushed. NOT yet done: running API + Dashboard together live end-to-end
+    (tests use a canned OpenAI handler + mock API client). The `feature/api` / `feature/dashboard`
+    worktrees still exist and can be removed.
 
 ## How we work
 - **Step specs live in `docs/STEPx_*.md` - read the relevant one before implementing a step.**
