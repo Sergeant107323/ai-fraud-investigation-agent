@@ -1,0 +1,180 @@
+/* Fraud Investigation Dashboard - plain CSS, no JS. */
+
+:root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #e3e6eb;
+    --text: #1d2330;
+    --muted: #6b7280;
+    --accent: #2f5bd3;
+
+    --flag-bg: #fff4e5;  --flag-fg: #a34d00;
+    --esc-bg: #fde8e8;   --esc-fg: #b42318;
+    --clr-bg: #e7f6ec;   --clr-fg: #1e7a3b;
+    --nmi-bg: #eef0f4;   --nmi-fg: #4b5565;
+    --fraud-bg: #7a1111; --fraud-fg: #ffffff;
+    --legit-bg: #12543a; --legit-fg: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #12151b;
+        --surface: #1a1e26;
+        --border: #2c323d;
+        --text: #e6e8ec;
+        --muted: #9aa3b2;
+        --accent: #7c9dff;
+
+        --flag-bg: #3a2a12;  --flag-fg: #ffbe6b;
+        --esc-bg: #3d1a1a;   --esc-fg: #ff9a92;
+        --clr-bg: #16321f;   --clr-fg: #7fdc9c;
+        --nmi-bg: #262b35;   --nmi-fg: #b6bfcd;
+        --fraud-bg: #c62828; --legit-bg: #1f8a5b;
+    }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body { padding: 24px; }
+
+h1 { font-size: 22px; margin: 0; }
+h1:focus { outline: none; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+h4 { font-size: 12px; color: var(--muted); margin: 12px 0 4px; }
+
+.mono, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.error { color: var(--esc-fg); }
+
+/* ---- Header & toolbar ---- */
+
+.page-header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    margin-bottom: 16px;
+}
+.subtitle { margin: 4px 0 0; color: var(--muted); }
+
+.source-chip {
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); white-space: nowrap;
+}
+.source-chip.mock { background: var(--nmi-bg); color: var(--nmi-fg); }
+.source-chip.live { background: var(--clr-bg); color: var(--clr-fg); }
+
+.toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 12px;
+}
+.toggle, .page-size { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+select { padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+
+.pager { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.pager button {
+    min-width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; font-size: 15px;
+}
+.pager button:disabled { opacity: .4; cursor: default; }
+.pager-info { padding: 0 6px; color: var(--muted); }
+.pager-info strong { color: var(--text); }
+
+.alert {
+    background: var(--esc-bg); color: var(--esc-fg); border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 12px;
+}
+
+/* ---- Table ---- */
+
+.table-wrap {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    overflow-x: auto; transition: opacity .15s;
+}
+.table-wrap.is-loading { opacity: .55; pointer-events: none; }
+
+.tx-table { width: 100%; border-collapse: collapse; }
+.tx-table th, .tx-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.tx-table th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--bg); position: sticky; top: 0; }
+.tx-table .num { text-align: right; }
+.tx-table .empty { text-align: center; color: var(--muted); padding: 32px; }
+.tx-row.flagged td:first-child { box-shadow: inset 3px 0 0 var(--flag-fg); }
+.arrow { color: var(--muted); padding: 0 2px; }
+
+.type-chip { font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--muted); }
+
+.actions { display: flex; gap: 6px; }
+.btn {
+    padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--accent); cursor: pointer; font-size: 12.5px; font-weight: 500;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: progress; }
+.btn-truth { color: var(--text); }
+.btn-ghost { color: var(--muted); min-width: 28px; }
+
+/* ---- Badges ---- */
+
+.badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: .02em;
+}
+.badge-flagged { background: var(--flag-bg); color: var(--flag-fg); }
+.badge-escalate { background: var(--esc-bg); color: var(--esc-fg); }
+.badge-clear { background: var(--clr-bg); color: var(--clr-fg); }
+.badge-nmi { background: var(--nmi-bg); color: var(--nmi-fg); }
+.badge-retrieved { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+/* Truth is deliberately a different shape/weight from agent verdicts: solid, squared, uppercase. */
+.badge-truth-fraud, .badge-truth-legit { border-radius: 4px; padding: 4px 12px; font-size: 13px; letter-spacing: .08em; }
+.badge-truth-fraud { background: var(--fraud-bg); color: var(--fraud-fg); }
+.badge-truth-legit { background: var(--legit-bg); color: var(--legit-fg); }
+
+.outcome { font-size: 12px; font-weight: 600; }
+.outcome.ok { color: var(--clr-fg); }
+.outcome.miss { color: var(--esc-fg); }
+
+/* ---- Compare row: prompt | RAG | truth ---- */
+
+.compare-row > td { background: var(--bg); padding: 12px; white-space: normal; }
+/* Pinned to the visible part of the horizontally-scrolling table, so it never slides off-screen. */
+.compare {
+    display: grid; grid-template-columns: 1fr 1fr minmax(200px, .6fr); gap: 12px;
+    position: sticky; left: 12px; width: min(1200px, calc(100vw - 48px - 26px));
+}
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.panel-truth { border-style: dashed; }
+.verdict-line { display: flex; align-items: center; gap: 10px; }
+.verdict-detail { font-weight: 600; margin: 6px 0 0; }
+.reasoning { margin: 0; }
+.evidence { margin: 0; padding-left: 18px; }
+.citation {
+    margin: 0; padding: 6px 10px; border-left: 3px solid var(--accent);
+    background: var(--bg); color: var(--text); font-style: italic;
+}
+
+@media (max-width: 900px) {
+    body { padding: 12px; }
+    .compare { grid-template-columns: 1fr; }
+    .pager { margin-left: 0; }
+}
+
+/* ---- Spinner ---- */
+
+.spinner {
+    display: inline-block; width: 14px; height: 14px; vertical-align: -2px;
+    border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Blazor framework error UI ---- */
+
+.blazor-error-boundary { background: #b32121; color: #fff; padding: 1rem; }
+.blazor-error-boundary::after { content: "An error has occurred."; }

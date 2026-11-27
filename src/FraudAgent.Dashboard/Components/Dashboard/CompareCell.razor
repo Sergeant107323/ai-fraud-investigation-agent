@@ -1,0 +1,33 @@
+@* The per-row "agent vs reality" view: prompt verdict | RAG verdict | truth, side by side. *@
+
+<div class="compare">
+    <VerdictPanel Title="Agent · prompt" Slot="State.Prompt" Truth="State.Truth.Value" />
+    <VerdictPanel Title="Agent · RAG" Slot="State.Rag" Truth="State.Truth.Value" />
+
+    <section class="panel panel-truth">
+        <h3>Reality</h3>
+        @if (State.Truth.Loading)
+        {
+            <p class="muted"><Spinner /> Revealing label…</p>
+        }
+        else if (State.Truth.Error is not null)
+        {
+            <p class="error">@State.Truth.Error</p>
+        }
+        else if (State.Truth.Value is { } truth)
+        {
+            <span class="badge @(truth.IsFraud ? "badge-truth-fraud" : "badge-truth-legit")">
+                @(truth.IsFraud ? "FRAUD" : "LEGIT")
+            </span>
+            <p class="muted small">Ground-truth label, shown to the human only - never to the agent.</p>
+        }
+        else
+        {
+            <p class="muted">Not revealed. Click <em>Truth</em>.</p>
+        }
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RowState State { get; set; } = default!;
+}

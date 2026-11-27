@@ -1,0 +1,143 @@
+﻿@page "/"
+@implements IDisposable
+@inject IFraudApiClient Api
+@inject FraudApiSource Source
+
+<PageTitle>Fraud Investigation Dashboard</PageTitle>
+
+<header class="page-header">
+    <div>
+        <h1>Fraud Investigation Dashboard</h1>
+        <p class="subtitle">Flagged by a rule-based scorer, investigated by the agent, checked against ground truth.</p>
+    </div>
+    <span class="source-chip @(Source.IsMock ? "mock" : "live")">@Source.Label</span>
+</header>
+
+<section class="toolbar">
+    <label class="toggle">
+        <input type="checkbox" checked="@flaggedOnly" @onchange="OnFlaggedOnlyChanged" />
+        <span>Flagged only</span>
+    </label>
+
+    <label class="page-size">
+        <span>Rows per page</span>
+        <select value="@pageSize" @onchange="OnPageSizeChanged">
+            @foreach (var size in PageSizes)
+            {
+                <option value="@size">@size</option>
+            }
+        </select>
+    </label>
+
+    <Pager Page="page" TotalPages="TotalPages" Total="data?.Total ?? 0" Disabled="loading" PageChanged="GoToPage" />
+</section>
+
+@if (error is not null)
+{
+    <div class="alert">Could not load transactions: @error</div>
+}
+
+<div class="table-wrap @(loading ? "is-loading" : null)">
+    <table class="tx-table">
+        <thead>
+            <tr>
+                <th class="num">Id</th>
+                <th class="num">Step</th>
+                <th>Type</th>
+                <th class="num">Amount</th>
+                <th>Origin</th>
+                <th class="num">Origin balance</th>
+                <th>Destination</th>
+                <th class="num">Destination balance</th>
+                <th>Scorer</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (data is null)
+            {
+                <tr><td colspan="@TransactionRow.ColumnCount" class="empty"><Spinner /> Loading transactions…</td></tr>
+            }
+            else if (data.Items.Count == 0)
+            {
+                <tr><td colspan="@TransactionRow.ColumnCount" class="empty">No transactions on this page.</td></tr>
+            }
+            else
+            {
+                @foreach (var tx in data.Items)
+                {
+                    <TransactionRow @key="tx.Id" Transaction="tx" State="StateFor(tx.Id)" CancellationToken="cts.Token" />
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private static readonly int[] PageSizes = [10, 25, 50, 100];
+
+    private readonly CancellationTokenSource cts = new();
+    private readonly Dictionary<long, RowState> rowStates = [];
+
+    private TransactionPage? data;
+    private int page = 1;
+    private int pageSize = 25;
+    private bool flaggedOnly = true; // the useful demo default (fraud is ~0.1% of rows)
+    private bool loading;
+    private string? error;
+
+    private int TotalPages => data is null ? 1 : Math.Max(1, (int)Math.Ceiling(data.Total / (double)pageSize));
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private RowState StateFor(long id)
+    {
+        if (!rowStates.TryGetValue(id, out var state))
+            rowStates[id] = state = new RowState();
+        return state;
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        error = null;
+        try
+        {
+            data = await Api.GetTransactionsAsync(page, pageSize, flaggedOnly, cts.Token);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private Task GoToPage(int target)
+    {
+        page = Math.Clamp(target, 1, TotalPages);
+        return LoadAsync();
+    }
+
+    private Task OnFlaggedOnlyChanged(ChangeEventArgs e)
+    {
+        flaggedOnly = e.Value is true;
+        page = 1;
+        return LoadAsync();
+    }
+
+    private Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size)) pageSize = size;
+        page = 1;
+        return LoadAsync();
+    }
+
+    public void Dispose()
+    {
+        cts.Cancel();
+        cts.Dispose();
+    }
+}

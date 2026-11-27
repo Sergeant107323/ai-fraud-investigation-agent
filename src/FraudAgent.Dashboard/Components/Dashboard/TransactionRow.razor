@@ -1,0 +1,59 @@
+@* One transaction (features + scorer badge + actions) and, below it, its compare row. *@
+@inject IFraudApiClient Api
+
+<tr class="tx-row @(Transaction.Flagged ? "flagged" : null)">
+    <td class="num mono">@Transaction.Id</td>
+    <td class="num">@Transaction.Step</td>
+    <td><span class="type-chip">@Transaction.Type</span></td>
+    <td class="num mono">@Transaction.Amount.ToString("N2")</td>
+    <td class="mono">@Transaction.NameOrig</td>
+    <td class="num mono">@Transaction.OldBalanceOrig.ToString("N2") <span class="arrow">→</span> @Transaction.NewBalanceOrig.ToString("N2")</td>
+    <td class="mono">@Transaction.NameDest</td>
+    <td class="num mono">@Transaction.OldBalanceDest.ToString("N2") <span class="arrow">→</span> @Transaction.NewBalanceDest.ToString("N2")</td>
+    <td>
+        @if (Transaction.Flagged)
+        {
+            <span class="badge badge-flagged" title="Cheap scorer's opinion - NOT the label">Flagged</span>
+        }
+    </td>
+    <td class="actions">
+        <button type="button" class="btn" disabled="@State.Prompt.Loading" @onclick="() => InvestigateAsync(InvestigationMode.Prompt)">Investigate · prompt</button>
+        <button type="button" class="btn" disabled="@State.Rag.Loading" @onclick="() => InvestigateAsync(InvestigationMode.Rag)">Investigate · RAG</button>
+        <button type="button" class="btn btn-truth" disabled="@State.Truth.Loading" @onclick="RevealTruthAsync">Truth</button>
+        @if (State.HasAny)
+        {
+            <button type="button" class="btn btn-ghost" @onclick="() => State.Expanded = !State.Expanded"
+                    title="@(State.Expanded ? "Hide comparison" : "Show comparison")">@(State.Expanded ? "▴" : "▾")</button>
+        }
+    </td>
+</tr>
+
+@if (State.HasAny && State.Expanded)
+{
+    <tr class="compare-row">
+        <td colspan="@ColumnCount">
+            <CompareCell State="State" />
+        </td>
+    </tr>
+}
+
+@code {
+    /// <summary>Number of table columns, shared with the page so full-width cells line up.</summary>
+    public const int ColumnCount = 10;
+
+    [Parameter, EditorRequired] public TransactionDto Transaction { get; set; } = default!;
+    [Parameter, EditorRequired] public RowState State { get; set; } = default!;
+    [Parameter] public CancellationToken CancellationToken { get; set; }
+
+    private Task InvestigateAsync(InvestigationMode mode)
+    {
+        State.Expanded = true;
+        return State.For(mode).RunAsync(() => Api.InvestigateAsync(Transaction.Id, mode, CancellationToken));
+    }
+
+    private Task RevealTruthAsync()
+    {
+        State.Expanded = true;
+        return State.Truth.RunAsync(() => Api.GetTruthAsync(Transaction.Id, CancellationToken));
+    }
+}
