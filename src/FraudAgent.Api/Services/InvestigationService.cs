@@ -3,6 +3,7 @@ using FraudAgent.Agent;
 using FraudAgent.Agent.Domain;
 using FraudAgent.Agent.Rag;
 using FraudAgent.Api.Contracts;
+using Microsoft.SemanticKernel.ChatCompletion;
 
 namespace FraudAgent.Api.Services;
 
@@ -17,15 +18,18 @@ public enum InvestigationMode { Prompt, Rag }
 //
 // Investigator keeps per-call state (the invoked-tools list), so one is built per request
 // instead of being shared across concurrent requests.
-public sealed class InvestigationService(AgentSettings settings, PlaybookStore playbook)
+//
+// The chat model is injected (IChatCompletionService from DI: OpenAI in Program, a canned fake
+// in tests), so the agent logic never depends on the vendor.
+public sealed class InvestigationService(AgentSettings settings, PlaybookStore playbook, IChatCompletionService chat)
 {
     public async Task<InvestigationResponse> InvestigateAsync(long id, InvestigationMode mode)
     {
         var investigator = mode switch
         {
-            InvestigationMode.Prompt => new Investigator(settings.Model, settings.ApiKey, settings.ConnString,
+            InvestigationMode.Prompt => new Investigator(chat, settings.ConnString,
                 verbose: true, extraGuidance: Experiments.Exp2Grounded),
-            InvestigationMode.Rag => new Investigator(settings.Model, settings.ApiKey, settings.ConnString,
+            InvestigationMode.Rag => new Investigator(chat, settings.ConnString,
                 verbose: true, extraGuidance: Experiments.RagInstruction, playbook: playbook),
             _ => throw new ArgumentOutOfRangeException(nameof(mode)),
         };

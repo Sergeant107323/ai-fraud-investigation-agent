@@ -8,6 +8,8 @@
 using FraudAgent.Agent.Rag;
 using FraudAgent.Api.Endpoints;
 using FraudAgent.Api.Services;
+using Microsoft.SemanticKernel.ChatCompletion;
+using Microsoft.SemanticKernel.Connectors.OpenAI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +18,9 @@ var settings = AgentSettings.FromConfiguration(builder.Configuration);
 builder.Services.AddSingleton(settings);
 builder.Services.AddSingleton<IEmbedder>(_ => new OpenAIEmbedder(settings.ApiKey));
 builder.Services.AddSingleton(sp => new PlaybookStore(settings.ConnString, sp.GetRequiredService<IEmbedder>()));
+// The model behind IChatCompletionService (swap vendor/model here; tests replace it with a fake).
+builder.Services.AddSingleton<IChatCompletionService>(_ =>
+    new OpenAIChatCompletionService(settings.Model, settings.ApiKey));
 builder.Services.AddSingleton<TransactionQueries>();
 builder.Services.AddSingleton<InvestigationService>();
 builder.Services.AddSingleton<TruthQueries>();   // used ONLY by TruthEndpoints

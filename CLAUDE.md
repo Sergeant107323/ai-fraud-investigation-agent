@@ -233,6 +233,16 @@ reliability, evals), built on backend strengths - not Python/ML.
     VERIFIED: build 0 warnings; list (flaggedOnly total 1,190,094 / all 6,362,620), id=3 prompt ->
     Escalate (no citation), rag -> Escalate + citation, truth -> isFraud=true; server log shows
     `POLICY ALLOW` for GetTransaction/GetAccountHistory/SearchPlaybook; 400/404 on bad input.
+  - TESTS 2026-11-27 on `feature/api`: `tests/FraudAgent.Api.Tests` (xunit v3 on
+    Microsoft.Testing.Platform; root `global.json` opts `dotnet test` into MTP; NOT in slnx).
+    Run: `dotnet test --project tests/FraudAgent.Api.Tests` (needs the local Postgres up + loaded).
+    34 green, NO real OpenAI: the injected IChatCompletionService is the real SK
+    `OpenAIChatCompletionService` over a canned HttpMessageHandler (scripted tool calls + final
+    report), so SK's auto-invoke loop, the Policy Gate and the invocation log run for real;
+    `FakeEmbedder` replaces embeddings. Seam: additive `Investigator(IChatCompletionService, ...)`
+    ctor (old ctor unchanged, delegates); API registers OpenAIChatCompletionService in DI.
+    No-leakage tests observe REAL SQL via Npgsql's ActivitySource (`SqlCapture`): investigate
+    touches only `transactions` (+`playbook_chunks` for rag); `transaction_labels` only on truth.
   - TODO: `feature/dashboard`
     (`../fraud-ui`) Blazor. Frozen contract in `docs/STEP7_api_contract.md`. Merge both to main when green.
 
