@@ -1,6 +1,12 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/FraudAgent.Agent/FraudAgent.Agent.csproj" />
+    <Project Path="src/FraudAgent.Api/FraudAgent.Api.csproj" />
+    <Project Path="src/FraudAgent.Dashboard/FraudAgent.Dashboard.csproj" />
     <Project Path="src/FraudAgent.Ingest/FraudAgent.Ingest.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FraudAgent.Api.Tests/FraudAgent.Api.Tests.csproj" />
+    <Project Path="src/FraudAgent.Dashboard.Tests/FraudAgent.Dashboard.Tests.csproj" />
   </Folder>
 </Solution>
