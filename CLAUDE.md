@@ -217,8 +217,21 @@ reliability, evals), built on backend strengths - not Python/ML.
     block+log via ILogger) + `PolicyViolationException`, registered on the kernel in
     `Investigator.cs`. Verified: real id=3 investigation logs `POLICY ALLOW: ...` for each tool
     and still returns a verdict; a non-allow-listed dummy tool logs `POLICY BLOCK` and is rejected.
-  - TODO (worktrees, not built yet): `feature/api` (`../fraud-api`) Minimal API over the existing
-    scorer + Investigator (prompt/rag modes) + separate `truth` endpoint; `feature/dashboard`
+  - API DONE 2026-11-27 on `feature/api` (NOT merged): `src/FraudAgent.Api` (Minimal API, refs
+    FraudAgent.Agent, NOT in the slnx yet - wire after merge). Run:
+    `dotnet run --project src/FraudAgent.Api` -> http://localhost:5080. Reuses existing services
+    unchanged (zero edits in FraudAgent.Agent): mode=prompt = `Investigator` + `Experiments.Exp2Grounded`,
+    mode=rag = `Investigator` + `Experiments.RagInstruction` + `PlaybookStore`; one Investigator per
+    request (it holds per-call state). `flagged` badge = `ScoringService.FlagPredicateSql` (single-sourced).
+    List totals cached per filter (first call ~10s COUNT, then ms). `playbookCitation` = the sentence
+    in the agent's reasoning/evidence mentioning the playbook (null if none / mode=prompt);
+    `verdictDetail` = Escalate reason | NeedsMoreInfo missing | null for Clear. Truth: `TruthQueries`
+    is the ONLY API code reading `transaction_labels`, used only by `Endpoints/TruthEndpoints.cs`.
+    CORS: `Cors:Origins` + any loopback origin in Development. Shares the Agent's UserSecretsId.
+    VERIFIED: build 0 warnings; list (flaggedOnly total 1,190,094 / all 6,362,620), id=3 prompt ->
+    Escalate (no citation), rag -> Escalate + citation, truth -> isFraud=true; server log shows
+    `POLICY ALLOW` for GetTransaction/GetAccountHistory/SearchPlaybook; 400/404 on bad input.
+  - TODO: `feature/dashboard`
     (`../fraud-ui`) Blazor. Frozen contract in `docs/STEP7_api_contract.md`. Merge both to main when green.
 
 ## How we work

@@ -1,0 +1,72 @@
+using System.Text.RegularExpressions;
+using FraudAgent.Agent;
+using FraudAgent.Agent.Domain;
+using FraudAgent.Agent.Rag;
+using FraudAgent.Api.Contracts;
+
+namespace FraudAgent.Api.Services;
+
+public enum InvestigationMode { Prompt, Rag }
+
+// Runs the EXISTING investigation paths - no new agent logic here:
+//   prompt -> exp2-grounded  (Experiments.Exp2Grounded appended to the system prompt)
+//   rag    -> exp3-rag       (Experiments.RagInstruction + the SearchPlaybook tool)
+// These are exactly the configurations the Step 6 evals measured, so the API serves the
+// same agent the numbers describe. The Policy Gate is registered inside Investigator itself,
+// so it is active on every request.
+//
+// Investigator keeps per-call state (the invoked-tools list), so one is built per request
+// instead of being shared across concurrent requests.
+public sealed class InvestigationService(AgentSettings settings, PlaybookStore playbook)
+{
+    public async Task<InvestigationResponse> InvestigateAsync(long id, InvestigationMode mode)
+    {
+        var investigator = mode switch
+        {
+            InvestigationMode.Prompt => new Investigator(settings.Model, settings.ApiKey, settings.ConnString,
+                verbose: true, extraGuidance: Experiments.Exp2Grounded),
+            InvestigationMode.Rag => new Investigator(settings.Model, settings.ApiKey, settings.ConnString,
+                verbose: true, extraGuidance: Experiments.RagInstruction, playbook: playbook),
+            _ => throw new ArgumentOutOfRangeException(nameof(mode)),
+        };
+
+        var result = await investigator.InvestigateAsync(id);
+        return ToResponse(result.Report, mode);
+    }
+
+    // Domain union -> flat wire DTO (the union stays on the domain side of this line).
+    private static InvestigationResponse ToResponse(CaseReport r, InvestigationMode mode)
+    {
+        var (verdict, detail) = r.Verdict switch
+        {
+            Clear => ("Clear", (string?)null),
+            Escalate e => ("Escalate", e.Reason),
+            NeedsMoreInfo n => ("NeedsMoreInfo", n.Missing),
+        };
+
+        return new InvestigationResponse(
+            TransactionId: r.TransactionId,
+            Mode: mode == InvestigationMode.Rag ? "rag" : "prompt",
+            Verdict: verdict,
+            VerdictDetail: detail,
+            Reasoning: r.Reasoning,
+            Evidence: r.Evidence,
+            PlaybookCitation: mode == InvestigationMode.Rag ? ExtractCitation(r) : null);
+    }
+
+    // The agent's structured output has no dedicated citation field (changing it would change
+    // the measured exp3 agent), so the citation is the sentence in which the agent itself
+    // references the playbook - first in reasoning, then in evidence. Null if it never does.
+    private static readonly Regex Sentence = new(@"[^.!?]*\bplaybook\b[^.!?]*[.!?]?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static string? ExtractCitation(CaseReport r)
+    {
+        foreach (var text in r.Evidence.Prepend(r.Reasoning))
+        {
+            var m = Sentence.Match(text ?? "");
+            if (m.Success) return m.Value.Trim();
+        }
+        return null;
+    }
+}
