@@ -204,6 +204,9 @@ and merged with zero conflicts and zero integration fixes.
 
 ## Roadmap
 
+- **CI** — GitHub Actions on every push / PR: `dotnet test` across the solution, with a
+  `pgvector/pgvector` service container (schema + small seed) for the API's real-SQL tests.
+  No OpenAI key needed — the LLM is mocked behind `IChatCompletionService`. Status badge here.
 - **CASH_OUT detection** — multi-transaction / behavioral signals (in progress).
 - **Real-time** — the synchronous investigate call becomes an async consumer off a broker;
   verdicts emitted to Kafka as an audit/event stream for reporting.
