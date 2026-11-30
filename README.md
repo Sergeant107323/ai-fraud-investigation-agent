@@ -178,6 +178,15 @@ CASH_OUT is undetectable here on both single-transaction and sequence features: 
 separating signal (device, account age, external graph) is not in the dataset. The ceiling
 is a confirmed data limit.
 
+**Why — it's baked into the data generation.** Per the PaySim dataset description
+(Kaggle `ealaxi/paysim1`; Lopez-Rojas et al., *PaySim: A Financial Mobile Money Simulator
+for Fraud Detection*, EMSS 2016), `isFraud` marks transactions made by the simulation's
+fraudulent agents — modeling account takeover, "empty the funds by transferring to another
+account and then cashing out of the system" — not a feature-based rule. Fraudulent cash-outs
+are generated to resemble legitimate ones, so no observable feature separates them by
+construction. The dataset's only built-in detection rule, `isFlaggedFraud`, is a naive
+threshold (a single transfer over 200,000) and does not address CASH_OUT.
+
 ## Tests
 
 52 tests, green. The crown-jewel test is the **no-leakage / Policy Gate** check: a
