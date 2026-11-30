@@ -166,6 +166,14 @@ features (amounts overlap, destination balances reconcile for both). Neither fea
 engineering nor RAG lifts this with the fields used here — the separating signal is
 multi-transaction (velocity, account-graph, behavioral). See **Roadmap**.
 
+**Empirically tested.** A candidate signal — origin fully drained to zero AND destination
+also drained to zero in the same transaction — was evaluated against the labels and
+rejected: it flags 15 true frauds against 5,018 false positives (precision 0.3%, recall
+0.4% of CASH_OUT fraud). The data shows why: ~99% of fraudulent cash-outs have the
+destination balance increasing (funds are booked, exactly like a legitimate cash-out), so
+no single-transaction balance pattern separates them. The ceiling is a confirmed data
+limit, not an assumption.
+
 ## Tests
 
 52 tests, green. The crown-jewel test is the **no-leakage / Policy Gate** check: a
