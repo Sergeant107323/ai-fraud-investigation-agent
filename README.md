@@ -207,7 +207,12 @@ and merged with zero conflicts and zero integration fixes.
 - **CI** — GitHub Actions on every push / PR: `dotnet test` across the solution, with a
   `pgvector/pgvector` service container (schema + small seed) for the API's real-SQL tests.
   No OpenAI key needed — the LLM is mocked behind `IChatCompletionService`. Status badge here.
-- **CASH_OUT detection** — multi-transaction / behavioral signals (in progress).
+- **Model / vendor comparison** — swap the chat model behind `IChatCompletionService` and
+  re-run the same frozen eval set, comparing quality through the eval harness (the design
+  already supports a one-line swap; a natural extension of the prompt/RAG experiments).
+- **CASH_OUT detection** — needs a richer dataset (device, account age, velocity, external
+  graph); on PaySim it is undetectable *by construction* (see the CASH_OUT note above), so
+  this is deferred pending better data, not in progress on this one.
 - **Real-time** — the synchronous investigate call becomes an async consumer off a broker;
   verdicts emitted to Kafka as an audit/event stream for reporting.
 - **Reliability** — retries, backoff, idempotency around the model and tools.
