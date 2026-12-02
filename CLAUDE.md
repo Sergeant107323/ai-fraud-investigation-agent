@@ -266,7 +266,26 @@ reliability, evals), built on backend strengths - not Python/ML.
     (rag: playbookRetrieved=true + citation), truth -> isFraud=true, 400/404 on bad input. Clicked through the
     UI (built-in browser): RAG -> "Escalate · caught fraud · Playbook retrieved", Truth -> "FRAUD". Blazor
     Server => API calls are server-to-server, so CORS is not exercised (configured anyway).
-- [ ] Step 8 - dev container (spec: docs/STEP8_devcontainer.md)
+- [x] Step 8 - dev container (Linux, alongside the existing Postgres; spec: docs/STEP8_devcontainer.md)
+  - DONE 2026-12-03 on branch `feature/devcontainer` (worktree `../fraud-devcontainer`; NOT merged).
+  - `.devcontainer/devcontainer.json`: compose (base + `docker-compose.dev.yml`), service `dev`,
+    image `mcr.microsoft.com/dotnet/sdk:11.0` (= .NET 11.0.100), workspace `/workspace`, forwardPorts 5080/5056.
+  - `docker-compose.yml`: pinned top-level `name: aifraudinvestigationagent` (so a worktree folder can't
+    fork the volume/network) + `db` mounts `schema.sql`/`schema_rag.sql` into `/docker-entrypoint-initdb.d`
+    (runs ONLY on an empty data dir -> no-op for the existing 6.3M-row volume; for fresh envs / CI).
+  - `docker-compose.dev.yml`: `dev` service (SDK image, `env_file: .env`, repo bind-mounted at `/workspace`,
+    `depends_on: db`, `sleep infinity`). Docker socket deliberately NOT mounted (that is Step 9).
+  - Secrets: `.env` gitignored, `.env.example` only (placeholders). Inside the container the Windows
+    user-secrets are invisible -> env vars `ConnectionStrings__FraudDb` (Host=db) + `OpenAI__ApiKey`.
+  - `.gitattributes`: `*.sh`/`*.sql` = LF (Windows->Linux CRLF safety for initdb scripts / shebangs).
+  - README: "Dev container" section (open, env vars, ports, volume warning).
+  - VERIFIED 2026-12-03 inside the container (reused the existing `db` + `fraud_pgdata`; 6,362,620 rows
+    intact; no second container/volume created): `dotnet --version` = 11.0.100; `dotnet build` clean
+    (0 warnings) in **53s** on the Windows bind mount (baseline for a later WSL-filesystem comparison);
+    `dotnet test` = 52 green (34 Api + 18 Dashboard) against `db`; API served on :5080 in-container
+    (list total=1,190,094 / truth id=3 isFraud=true). Not exercised headless: the VS Code `forwardPorts`
+    browser-open (the config is in place).
+  - git inside the Linux container does NOT work (worktree `.git` points to a Windows path) - expected, per spec.
 
 ## How we work
 
