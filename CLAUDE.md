@@ -1,16 +1,18 @@
 # AI Fraud Investigation Agent
 
 ## What this is
+
 An LLM-driven agent (on .NET) that **investigates** flagged financial transactions
 and produces a human-readable case report with a verdict. It does **not** classify
 fraud with machine learning: a scoring layer flags suspicious transactions, and this
-agent reasons about *why* a flagged transaction looks suspicious - like a human fraud
+agent reasons about _why_ a flagged transaction looks suspicious - like a human fraud
 analyst would - then writes up the case and recommends clear / escalate.
 
 Goal: a portfolio project demonstrating ".NET + AI agents" (tool calling, RAG,
 reliability, evals), built on backend strengths - not Python/ML.
 
 ## Non-negotiable design rules
+
 1. **NO DATA LEAKAGE.** The ground-truth label (`is_fraud`) lives in a SEPARATE table
    (`transaction_labels`). The agent and its tools must NEVER read it. It is used ONLY
    in the eval step to score the agent. This is a hard rule - do not relax it.
@@ -20,6 +22,7 @@ reliability, evals), built on backend strengths - not Python/ML.
 4. **Start simple; add the next level only when the current one breaks.**
 
 ## Architecture (the "harness")
+
 - **Agent loop:** Semantic Kernel orchestrates investigate -> call tools -> reason -> report.
 - **Tools:** plain C# functions over Postgres (e.g. GetTransaction, GetAccountHistory).
 - **Retrieval (later):** RAG over a fraud-pattern playbook + past case reports (pgvector).
@@ -30,6 +33,7 @@ reliability, evals), built on backend strengths - not Python/ML.
   audit trail. Defense-in-depth over the structural no-leakage separation (labels are not a tool).
 
 ## Stack
+
 - .NET 11 / C# 15. **Verified 2026-11-26:** SDK 11.0.100 (GA) installed via winget;
   `dotnet new console` targets `net11.0`. Union types work with the DEFAULT LangVersion -
   no `<LangVersion>preview</LangVersion>` and no polyfill needed
@@ -49,14 +53,17 @@ reliability, evals), built on backend strengths - not Python/ML.
   the pgvector column dimension.
 - Data access: Npgsql (plain SQL in the tools)
 - Dataset: PaySim, sampled to ~100k rows (readable fields: type, amount, balances, orig/dest)
+- Never `docker compose down -v` - the `fraud_pgdata` volume holds the 6.3M-row load (~350s to rebuild).
 
 ## Conventions
+
 - Code comments in English.
 - Keep union types (C# 15) in **pure domain logic** (e.g. the `Verdict` type), NOT at
   serialization / EF / Semantic Kernel boundaries where support may still be immature.
 - Each step is small and verified before moving on.
 
 ## Current status (update as we go)
+
 - [x] Step 1 - Postgres + schema: `transactions`, `transaction_labels` (docker-compose.yml, schema.sql)
   - verified: container `fraud-agent-db` up (pgvector/pgvector:pg16, pgvector 0.8.7 available),
     schema applied, `\dt` shows both tables + 3 indexes. Apply with:
@@ -177,14 +184,14 @@ reliability, evals), built on backend strengths - not Python/ML.
   - EDA FINDINGS 2026-11-26 (human/eval-side analysis of flagged fraud vs legit; labels used
     to group, never shown to the agent). The real discriminator is DESTINATION bookkeeping and
     it differs by type:
-    * TRANSFER: fraud leaves destination balances at 0 (money off-book) - oldbalance_dest=0 AND
+    - TRANSFER: fraud leaves destination balances at 0 (money off-book) - oldbalance_dest=0 AND
       newbalance_dest=0 in 99.4% of fraud transfers vs ~0% of legit. CLEAN, visible in one row.
-    * CASH_OUT: fraud and legit are NOT separable on the single transaction (balances update
+    - CASH_OUT: fraud and legit are NOT separable on the single transaction (balances update
       similarly; amounts overlap heavily - eval medians 122k fraud vs 117k legit; the "high
       fraud avg" is one 10M outlier). No twin-transfer / mule-feed in the data (0%). Origin
       accounts appear exactly once (origin history is useless); only a weak signal that fraud
       CASH_OUT destinations are thinner (avg dest history 5.8 vs 13.2).
-    * Why the runs failed: baseline waited for a downstream cash-out that never appears ->
+    - Why the runs failed: baseline waited for a downstream cash-out that never appears ->
       over-cleared; exp1's "always Escalate" killed discrimination. Correct guidance: for a
       TRANSFER check whether the money was booked at the destination; for a CASH_OUT calibrate
       on destination history, do NOT blanket-escalate. This type-aware hint is the exp2 plan.
@@ -259,8 +266,10 @@ reliability, evals), built on backend strengths - not Python/ML.
     (rag: playbookRetrieved=true + citation), truth -> isFraud=true, 400/404 on bad input. Clicked through the
     UI (built-in browser): RAG -> "Escalate · caught fraud · Playbook retrieved", Truth -> "FRAUD". Blazor
     Server => API calls are server-to-server, so CORS is not exercised (configured anyway).
+- [ ] Step 8 - dev container (spec: docs/STEP8_devcontainer.md)
 
 ## How we work
+
 - **Step specs live in `docs/STEPx_*.md` - read the relevant one before implementing a step.**
 - Architecture & decisions come from the "brain" (the chat). They are written here first.
 - The "hands" (Claude Code) implement against this file and update the status above.
