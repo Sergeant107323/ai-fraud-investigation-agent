@@ -1,0 +1,5 @@
+# Keep shell and SQL files as LF so they run correctly inside the Linux dev container.
+# (A Windows checkout would otherwise give them CRLF, which breaks shebangs and the
+# Postgres initdb scripts.)
+*.sh  text eol=lf
+*.sql text eol=lf

@@ -11,6 +11,7 @@ data/*
 # --- Secrets never live in-repo (dotnet user-secrets stores them in the user profile) ---
 # appsettings.json holds only the non-secret model id and is intentionally committed.
 *.env
+.env
 secrets.json
 
 # --- Generated eval run outputs. The frozen eval_set.json IS tracked (reproducibility);

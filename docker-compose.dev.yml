@@ -1,0 +1,20 @@
+# Dev-container overlay (Step 8). Adds a `dev` service next to `db` on the same compose
+# project + network, so build, tests, API and Dashboard all run from inside Linux.
+# The Windows workflow (plain `docker compose up -d` + local dotnet) is unaffected.
+#
+# Opened via .devcontainer/devcontainer.json ("Reopen in Container"), or by hand:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d dev
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml exec dev bash
+name: aifraudinvestigationagent
+services:
+  dev:
+    image: mcr.microsoft.com/dotnet/sdk:11.0   # .NET SDK 11.0.100
+    env_file: .env
+    volumes:
+      - .:/workspace                           # this repo/worktree, bind-mounted
+    working_dir: /workspace
+    command: sleep infinity                    # stay alive; tooling/exec drives it
+    depends_on:
+      - db
+    # Reaches Postgres as host `db` on the project network (see .env ConnectionStrings__FraudDb).
+    # NOTE: the Docker socket is deliberately NOT mounted here - that belongs to Step 9.

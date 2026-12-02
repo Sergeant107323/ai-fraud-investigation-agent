@@ -202,6 +202,22 @@ were built **in parallel by two agents** working in separate git worktrees again
 **frozen API contract** (`docs/STEP7_api_contract.md`) — they never saw each other's code
 and merged with zero conflicts and zero integration fixes.
 
+## Dev container
+
+A Linux dev container (`.devcontainer/`) runs the whole solution next to the existing
+Postgres — a **second** environment that leaves the Windows workflow untouched.
+
+- **Open:** VS Code → *Reopen in Container*, or by hand:
+  `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d dev` then
+  `… exec dev bash`.
+- **Env vars** (user-secrets from `%APPDATA%` aren't visible inside the container): copy
+  `.env.example` → `.env` (gitignored) and set `ConnectionStrings__FraudDb` (points at the
+  `db` service) and `OpenAI__ApiKey`.
+- **Ports:** 5080 (API) and 5056 (Dashboard) are forwarded to the Windows browser.
+- **⚠️ Volume:** the compose project name is pinned (`name: aifraudinvestigationagent`) so a
+  worktree folder can't fork the data — the container reuses the existing `fraud_pgdata`
+  volume (6.3M rows). **Never** `docker compose down -v`; it deletes that data (~350s to reload).
+
 ## Roadmap
 
 - **CI** — GitHub Actions on every push / PR: `dotnet test` across the solution, with a

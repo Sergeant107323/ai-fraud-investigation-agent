@@ -1,0 +1,13 @@
+{
+  // Linux dev container for the whole solution, alongside the existing Postgres.
+  "name": "fraud-agent-dev",
+  "dockerComposeFile": [
+    "../docker-compose.yml",
+    "../docker-compose.dev.yml"
+  ],
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  // API + Dashboard, forwarded to the Windows browser.
+  "forwardPorts": [5080, 5056],
+  "remoteUser": "root"
+}
