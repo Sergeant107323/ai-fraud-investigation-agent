@@ -1,0 +1,5 @@
+# Keep these as LF across Windows/Linux - no surprise CRLF flips, and shell/SQL run
+# correctly inside the Linux dev container (CRLF would break shebangs / Postgres initdb).
+*.sh  text eol=lf
+*.sql text eol=lf
+*.md  text eol=lf
