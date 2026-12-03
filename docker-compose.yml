@@ -1,4 +1,7 @@
-# Postgres with pgvector built in - one container now does transactions AND (later) RAG embeddings.
+# Postgres with pgvector built in - one container does transactions AND RAG embeddings.
+# The project name is PINNED so the volume/network names never depend on the folder name
+# (a git worktree has a different folder, but must reuse the same fraud_pgdata volume).
+name: aifraudinvestigationagent
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -11,6 +14,10 @@ services:
       - "5432:5432"
     volumes:
       - fraud_pgdata:/var/lib/postgresql/data
+      # Schema runs ONLY on a fresh (empty) data dir -> no-op for the existing 6.3M-row
+      # volume; it just makes new environments / CI self-initialising.
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./schema_rag.sql:/docker-entrypoint-initdb.d/02-schema_rag.sql:ro
 
 volumes:
   fraud_pgdata:

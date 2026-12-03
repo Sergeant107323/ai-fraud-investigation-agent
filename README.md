@@ -223,6 +223,41 @@ were built **in parallel by two agents** working in separate git worktrees again
 **frozen API contract** (`docs/STEP7_api_contract.md`) — they never saw each other's code
 and merged with zero conflicts and zero integration fixes.
 
+## Dev container
+
+A Linux dev container (`.devcontainer/`) runs the whole solution next to the existing
+Postgres — a **second** environment that leaves the Windows workflow untouched.
+
+- **Open:** VS Code → *Reopen in Container*, or by hand:
+  `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d dev` then
+  `… exec dev bash`.
+- **Env vars** (user-secrets from `%APPDATA%` aren't visible inside the container): copy
+  `.env.example` → `.env` (gitignored) and set `ConnectionStrings__FraudDb` (points at the
+  `db` service) and `OpenAI__ApiKey`.
+- **Run the apps** inside the container (launchSettings uses `localhost`, so bind `0.0.0.0`):
+  ```
+  dotnet run --project src/FraudAgent.Api        -- --urls http://0.0.0.0:5080
+  dotnet run --project src/FraudAgent.Dashboard  -- --urls http://0.0.0.0:5056
+  ```
+- **Ports** — the container apps are published on **distinct** host ports, so they can run at
+  the **same time** as the Windows-local apps without clashing:
+
+  | | API | Dashboard |
+  |---|---|---|
+  | **Windows** (local) | http://localhost:5080 | http://localhost:5056 |
+  | **Container** (host side) | http://localhost:15080 | http://localhost:15056 |
+
+  Inside the container the Dashboard still calls the API at `http://localhost:5080` (same
+  container, server-to-server). The host-side ports are bound to `127.0.0.1` only (not all
+  interfaces) — these apps spend the OpenAI key on every investigation, so they must not be
+  reachable from the LAN.
+- **Separate build outputs:** `Directory.Build.props` redirects the container's `bin`/`obj` to
+  `artifacts.linux/` (only when `DOTNET_RUNNING_IN_CONTAINER=true`), so container and Windows
+  builds never clobber each other — no "restore to fix it" when switching. Windows is unchanged.
+- **⚠️ Volume:** the compose project name is pinned (`name: aifraudinvestigationagent`) so a
+  worktree folder can't fork the data — the container reuses the existing `fraud_pgdata`
+  volume (6.3M rows). **Never** `docker compose down -v`; it deletes that data (~350s to reload).
+
 ## Roadmap
 
 - **CI** — GitHub Actions on every push / PR: `dotnet test` across the solution, with a

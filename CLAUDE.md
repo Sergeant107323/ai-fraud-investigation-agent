@@ -122,17 +122,19 @@ dotnet test FraudAgent.slnx
   - Both built in parallel in separate git worktrees against a frozen contract, merged with zero
     conflicts. Whole solution: 52 tests green. Live E2E verified (dashboard -> real API, both modes,
     truth, UI click-through).
-- [ ] **Step 8** - Dev container (spec: `docs/STEP8_devcontainer.md`). IN PROGRESS on branch
-  `feature/devcontainer` (separate worktree `../fraud-devcontainer`), **not merged to main**.
+- [x] **Step 8** - Dev container (spec: `docs/STEP8_devcontainer.md`). Branch
+  `feature/devcontainer` (worktree `../fraud-devcontainer`), PR #1.
   - Linux dev container alongside the existing Postgres (reuses `fraud_pgdata`/`fraud-agent-db`,
     compose project name pinned so a worktree can't fork the volume). `.env.example` only, no real
-    secrets in git. Verified: build/test green in-container (52 tests) against the real `db`.
-  - Follow-up on the same branch: `Directory.Build.props` redirects container build output to
-    `artifacts.linux/` (keyed on `DOTNET_RUNNING_IN_CONTAINER`) so Windows and Linux builds never
-    clobber each other's `bin`/`obj`; container apps published on host ports 15080/15056 (distinct
-    from the Windows-local 5080/5056) so both environments run side by side. Verified end-to-end:
-    all four ports live at once, container dashboard reachable from the Windows browser, Windows
-    build/test unaffected after container builds. Full detail in CLAUDE.md on that branch.
+    secrets in git. `remoteUser: root` is a **deliberate temporary choice** - switching to a
+    non-root user is planned as a follow-up (not done, not blocking).
+  - `Directory.Build.props` redirects container build output to `artifacts.linux/` (keyed on
+    `DOTNET_RUNNING_IN_CONTAINER`) so Windows and Linux builds never clobber each other's `bin`/`obj`.
+  - Container apps published on host ports 15080/15056 (distinct from Windows-local 5080/5056),
+    bound to `127.0.0.1` only (these apps spend the OpenAI key - not safe to expose on the LAN).
+  - Verified: 52 tests green in-container; Windows build/test (no restore) unaffected after a
+    container build; all four ports live at once; container dashboard reachable from the Windows
+    browser (investigate id=3 -> Escalate, truth -> FRAUD).
 
 ## How we work
 

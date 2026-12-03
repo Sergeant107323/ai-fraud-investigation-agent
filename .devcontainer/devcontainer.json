@@ -1,0 +1,15 @@
+{
+  // Linux dev container for the whole solution, alongside the existing Postgres.
+  "name": "fraud-agent-dev",
+  "dockerComposeFile": [
+    "../docker-compose.yml",
+    "../docker-compose.dev.yml"
+  ],
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  // Host-published ports for the container apps (the compose `dev.ports` map them to the
+  // in-container 5080/5056). Deliberately NOT 5080/5056 so they never clash with the
+  // Windows-local API/Dashboard running at the same time.
+  "forwardPorts": [15080, 15056],
+  "remoteUser": "root"
+}

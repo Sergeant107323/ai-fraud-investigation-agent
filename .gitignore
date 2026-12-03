@@ -3,6 +3,9 @@ bin/
 obj/
 *.user
 .vs/
+# Linux/container build outputs (redirected here by Directory.Build.props so they never
+# share bin/obj with the Windows build).
+artifacts.linux/
 
 # --- Raw datasets: large, from Kaggle - NEVER commit (put the PaySim CSV here) ---
 data/*
@@ -11,6 +14,7 @@ data/*
 # --- Secrets never live in-repo (dotnet user-secrets stores them in the user profile) ---
 # appsettings.json holds only the non-secret model id and is intentionally committed.
 *.env
+.env
 secrets.json
 
 # --- Generated eval run outputs. The frozen eval_set.json IS tracked (reproducibility);
