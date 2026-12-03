@@ -227,7 +227,9 @@ Postgres — a **second** environment that leaves the Windows workflow untouched
   | **Container** (host side) | http://localhost:15080 | http://localhost:15056 |
 
   Inside the container the Dashboard still calls the API at `http://localhost:5080` (same
-  container, server-to-server).
+  container, server-to-server). The host-side ports are bound to `127.0.0.1` only (not all
+  interfaces) — these apps spend the OpenAI key on every investigation, so they must not be
+  reachable from the LAN.
 - **Separate build outputs:** `Directory.Build.props` redirects the container's `bin`/`obj` to
   `artifacts.linux/` (only when `DOTNET_RUNNING_IN_CONTAINER=true`), so container and Windows
   builds never clobber each other — no "restore to fix it" when switching. Windows is unchanged.

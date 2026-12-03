@@ -15,9 +15,12 @@ services:
     # keep 5080/5056; run them bound to 0.0.0.0 (launchSettings uses localhost, so override):
     #   dotnet run --project src/FraudAgent.Api       -- --urls http://0.0.0.0:5080
     #   dotnet run --project src/FraudAgent.Dashboard  -- --urls http://0.0.0.0:5056
+    # Bound to 127.0.0.1 only: these apps spend the OpenAI key on every investigation, so they
+    # must not be reachable from the LAN (publishing on all interfaces would let anyone on the
+    # same network trigger investigations).
     ports:
-      - "15080:5080"                           # container API       -> http://localhost:15080
-      - "15056:5056"                           # container Dashboard -> http://localhost:15056
+      - "127.0.0.1:15080:5080"                 # container API       -> http://localhost:15080
+      - "127.0.0.1:15056:5056"                 # container Dashboard -> http://localhost:15056
     volumes:
       - .:/workspace                           # this repo/worktree, bind-mounted
     working_dir: /workspace
