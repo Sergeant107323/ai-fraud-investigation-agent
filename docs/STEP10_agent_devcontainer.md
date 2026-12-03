@@ -8,7 +8,8 @@ cannot see or touch:
 
 - host secrets (`~/.ssh`, cloud credentials, Windows user-secrets, browser data);
 - host system folders and the rest of the Windows user profile;
-- the 6.3M-row database (`fraud_pgdata`) - a mistake must not cost a ~350s reload.
+- WRITE access to the 6.3M-row database (`fraud_pgdata`) - a mistake must not cost a
+  ~350s reload. The agent may READ it (read-only role, decision 4b).
 
 If an implementation choice does not clearly serve this intent - stop and ask.
 
@@ -37,11 +38,26 @@ Step 9 merged: its committed seed (`tests/.../Seed/seed.sql` or wherever it land
    faster. Push uses a **fine-grained GitHub token scoped to this repository only**
    (Contents + Pull requests, short expiry), passed as an env var. Results reach Sergei
    only through PRs.
-4. **Agent test database `db-test`**: a separate Postgres/pgvector service seeded from the
-   Step 9 seed (schema + seed via initdb, throw-away, no named volume or a disposable one).
-   The agent's `ConnectionStrings__FraudDb` points at `db-test`. The main `db`
-   (`fraud_pgdata`) must NOT be reachable from the agent container (separate network or
-   equivalent).
+4. **Two databases for the agent:**
+   - **4a. `db-test` (read-write, for tests):** a separate Postgres/pgvector service seeded
+     from the Step 9 seed (schema + seed via initdb, throw-away). The agent's
+     `ConnectionStrings__FraudDb` (used by the tests) points at `db-test`.
+   - **4b. Main `db` (READ-ONLY):** the agent may query the 6.3M-row data, but only through a
+     dedicated role, e.g. `fraud_ro`:
+     - `CONNECT` on the database, `USAGE` on the schema, `SELECT` on `transactions` and
+       `playbook_chunks` only (plus `ALTER DEFAULT PRIVILEGES` is NOT granted - new tables
+       stay invisible until explicitly granted);
+     - **NO access to `transaction_labels`** (defense in depth for the no-leakage rule:
+       the agent never needs ground truth; evals are run by Sergei, not the agent);
+     - no INSERT / UPDATE / DELETE / TRUNCATE / DDL;
+     - `ALTER ROLE fraud_ro SET statement_timeout = '30s'` and a small `CONNECTION LIMIT`,
+       so a heavy query on 6.3M rows cannot hog the DB;
+     - exposed to the agent as a separate env var (e.g. `ConnectionStrings__FraudDbReadOnly`),
+       never as `ConnectionStrings__FraudDb` (tests must keep hitting `db-test`).
+   - The owner credentials (`fraud/fraud`) NEVER appear in the agent container.
+   - The role is created by an idempotent script (e.g. `scripts/create_readonly_role.sql`),
+     run once by Sergei with owner rights; the `fraud_ro` password comes from an env var /
+     `.env`, never committed.
 5. **No host secrets in the agent container**: no `~/.ssh`, no cloud credential files, no
    Windows user-secrets, NO OpenAI key (tests use the faked LLM; evals are not run by the
    agent).
@@ -57,31 +73,38 @@ Step 9 merged: its committed seed (`tests/.../Seed/seed.sql` or wherever it land
 
 1. Agent dev-container config (e.g. `.devcontainer/agent/devcontainer.json` + Dockerfile or
    compose service) implementing decisions 1-8, alongside the existing Step 8 config.
-2. `db-test` service + network layout (agent sees `db-test` only).
-3. Firewall script + documented allowlist.
-4. README section "Agent dev container": what is isolated from what, how to open a session,
-   how to create the scoped token, how to reset `db-test`.
-5. CLAUDE.md: Step 10 status; "How we work": hands run in the agent container by default.
+2. `db-test` service + network layout (agent reaches `db-test` read-write and the main `db`
+   only as `fraud_ro`).
+3. `scripts/create_readonly_role.sql` (idempotent) + documented one-time command.
+4. Firewall script + documented allowlist.
+5. README section "Agent dev container": what is isolated from what, how to open a session,
+   how to create the scoped token, how to create the read-only role, how to reset `db-test`.
+6. CLAUDE.md: Step 10 status; "How we work": hands run in the agent container by default.
 
 ## Verification (report each; negative checks are mandatory)
 
 1. Inside the agent container: `claude` starts (non-root), clone builds, `dotnet test` green
    against `db-test`.
 2. The agent can create a branch, commit, push and open a PR with the scoped token.
-3. NEGATIVE: no Windows drive or host home is visible (`ls /mnt`, `ls /host*`, search for
-   `.ssh`) - nothing from the host beyond what is intended.
-4. NEGATIVE: the main `db` / `fraud_pgdata` is unreachable from the agent container
-   (connection to `db:5432` fails).
-5. NEGATIVE: a request to a non-allowlisted domain fails (e.g. `curl https://example.com`).
-6. NEGATIVE: no OpenAI key and no Docker socket in the agent container (`env`, `ls /var/run`).
-7. `~/.claude` login survives a container rebuild.
-8. Sergei's Step 8 mode still works unchanged (15080/15056, full DB).
+3. As `fraud_ro`: `SELECT COUNT(*) FROM transactions` = 6,362,620 works.
+4. NEGATIVE (`fraud_ro`): `INSERT`, `DELETE`, `TRUNCATE`, `CREATE TABLE` fail;
+   `SELECT ... FROM transaction_labels` fails (permission denied); a query exceeding the
+   timeout is cancelled.
+5. NEGATIVE: the owner credentials are not present in the agent container (`env`, files).
+6. NEGATIVE: no Windows drive or host home is visible (`ls /mnt`, search for `.ssh`).
+7. NEGATIVE: a request to a non-allowlisted domain fails (e.g. `curl https://example.com`).
+8. NEGATIVE: no OpenAI key and no Docker socket in the agent container (`env`, `ls /var/run`).
+9. `~/.claude` login survives a container rebuild.
+10. Sergei's Step 8 mode still works unchanged (15080/15056, full DB, owner rights).
 
 ## Known limits (record honestly in README)
 
 - A dev container is not a complete security boundary: anything inside it (including the
-  Claude Code credentials in `~/.claude` and the scoped GitHub token) could be exfiltrated
-  if the agent is manipulated - hence scoped/short-lived tokens and egress restriction.
+  Claude Code credentials in `~/.claude`, the scoped GitHub token and the `fraud_ro`
+  password) could be exfiltrated if the agent is manipulated - hence scoped/short-lived
+  tokens, a read-only DB role and egress restriction.
+- Read-only still means the agent can READ all features and playbook data; that is accepted
+  (no personal data - PaySim is synthetic). Labels stay hidden.
 - The Claude desktop app's Code tab runs on the host (or WSL), not in this container;
   agent-mode sessions are opened from VS Code / the container terminal.
 
