@@ -37,8 +37,10 @@ reliability, evals), built on backend strengths - not Python/ML.
 
 - .NET 11 / C# 15 (SDK 11.0.100). Union types (`union Verdict(Clear, Escalate)`) work with
   default LangVersion, no polyfill needed.
-- PostgreSQL + pgvector (Docker, `docker-compose.yml`). **Never `docker compose down -v`**
-  - `fraud_pgdata` holds the 6.3M-row load (~350s to rebuild).
+- PostgreSQL + pgvector (Docker, `docker-compose.yml`), compose project `aifraudinvestigationagent`,
+  container `fraud-agent-db`, volume `aifraudinvestigationagent_fraud_pgdata`. **Never
+  `docker compose down -v`** (and never a second volume/container with these names) - it holds
+  the 6.3M-row load (~350s to rebuild).
 - Semantic Kernel 1.82.0. **Model:** OpenAI via `Microsoft.SemanticKernel.Connectors.OpenAI`,
   behind `IChatCompletionService` (one-line vendor/model swap). Dev model `gpt-4.1-mini`.
   (Anthropic.SDK 5.10.0 is binary-incompatible with SK 1.82.0 - MEAI version mismatch; revisit later.)
@@ -51,7 +53,34 @@ reliability, evals), built on backend strengths - not Python/ML.
 - Code comments in English.
 - Keep union types in **pure domain logic** only, not at serialization/EF/SK boundaries.
 - Each step is small and verified before moving on.
-- **Step specs live in `docs/STEPx_*.md`** - read the relevant one before implementing a step.
+
+## Commands
+
+```
+# DB
+docker compose up -d
+docker exec -i fraud-agent-db psql -U fraud -d fraud < schema.sql
+docker exec -i fraud-agent-db psql -U fraud -d fraud < schema_rag.sql
+
+# Ingest (full PaySim; put the CSV in data/)
+dotnet run -c Release --project src/FraudAgent.Ingest -- data/<file>.csv --mode all
+
+# RAG
+dotnet run --project src/FraudAgent.Agent -- rag-ingest
+
+# Evals (same frozen eval_set.json every run)
+dotnet run --project src/FraudAgent.Agent -- eval 25          # baseline
+dotnet run --project src/FraudAgent.Agent -- exp1 25
+dotnet run --project src/FraudAgent.Agent -- exp2 25
+dotnet run --project src/FraudAgent.Agent -- exp3-rag 25
+
+# API + Dashboard (ports: Windows 5080/5056; container, when on feature/devcontainer, 15080/15056)
+dotnet run --project src/FraudAgent.Api
+dotnet run --project src/FraudAgent.Dashboard
+
+# Tests (52 total: 34 Api + 18 Dashboard)
+dotnet test FraudAgent.slnx
+```
 
 ## Current status
 
@@ -107,6 +136,7 @@ reliability, evals), built on backend strengths - not Python/ML.
 
 ## How we work
 
+- **Step specs live in `docs/STEPx_*.md`** - read the relevant one before implementing a step.
 - Architecture & decisions come from the "brain" (the chat). They are written here first.
 - The "hands" (Claude Code) implement against this file and update the status above.
 - Keep this file the single source of truth so brain and hands never drift.
