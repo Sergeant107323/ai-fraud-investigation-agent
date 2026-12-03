@@ -54,6 +54,11 @@ reliability, evals), built on backend strengths - not Python/ML.
 - Keep union types in **pure domain logic** only, not at serialization/EF/SK boundaries.
 - Each step is small and verified before moving on.
 
+- Token hygiene: run `dotnet build`/`dotnet test` with `-v q` and report only the summary + errors;
+  never cat large files (`data/*`, seed SQL with vectors, CI logs) - use `wc` / `head` / `grep`;
+  get tests green locally before pushing; on a CI failure read only the failed step
+  (`gh run view --log-failed`).
+
 ## Commands
 
 ```

@@ -60,6 +60,17 @@ Rule after this step: a PR is merged on **LGTM from the analyst AND a green CI r
    env-var fallback; no OpenAI key needed).
 5. CLAUDE.md: Step 9 status + update the Commands section.
 
+## Cleanup (no leftovers, locally or in CI)
+
+- Test containers: the fixture disposes its Postgres container (`IAsyncLifetime.DisposeAsync`);
+  keep the Testcontainers resource reaper (Ryuk) enabled so containers are removed even if a run
+  crashes. Use NO named volumes for the test DB - it must be throw-away by design.
+- The local `fraud_pgdata` volume and `fraud-agent-db` container are never touched by the tests.
+- Workflow: `concurrency` group per branch with `cancel-in-progress: true` (a new push cancels the
+  stale run); test-result artifacts uploaded only on failure with `retention-days: 7`.
+- GitHub runners are ephemeral - no extra cleanup steps needed in the workflow.
+- Report after a local run: `docker ps -a` shows no leftover Testcontainers containers.
+
 ## Verification (report each)
 
 1. Locally on Windows with `ConnectionStrings__FraudDb` UNSET: `dotnet test` starts a
