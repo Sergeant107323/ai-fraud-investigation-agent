@@ -286,6 +286,24 @@ reliability, evals), built on backend strengths - not Python/ML.
     (list total=1,190,094 / truth id=3 isFraud=true). Not exercised headless: the VS Code `forwardPorts`
     browser-open (the config is in place).
   - git inside the Linux container does NOT work (worktree `.git` points to a Windows path) - expected, per spec.
+  - FOLLOW-UP 2026-12-03 (same branch): separate build outputs + side-by-side host ports.
+    * TASK 1 - `Directory.Build.props` (repo root) sets `<ArtifactsPath>$(MSBuildThisFileDirectory)artifacts.linux</ArtifactsPath>`
+      ONLY when `DOTNET_RUNNING_IN_CONTAINER == true` (set by the SDK image). ArtifactsPath => UseArtifactsOutput, so
+      ALL projects (src + tests, incl. future) put bin/obj/publish under `artifacts.linux/` in the container; Windows
+      keeps classic bin/obj with zero changes/new settings. `artifacts.linux/` gitignored. Chose this over named
+      volumes over bin/obj (simpler, no per-project config, nothing to mount).
+      VERIFIED: Windows build -> `src/FraudAgent.Agent/obj/project.assets.json` has a Windows path (`C:\...`), mtime T1;
+      a full container `dotnet build` + `dotnet test` (52 green) left that mtime UNCHANGED and wrote a SEPARATE Linux
+      assets file at `artifacts.linux/obj/.../project.assets.json` (path `/workspace/...`); then Windows
+      `dotnet build --no-restore` + test = 52 green, and container `dotnet build --no-restore` still works. No cross-OS clobber.
+    * TASK 2 - `docker-compose.dev.yml` publishes `15080:5080` + `15056:5056` on `dev`; run the apps with
+      `--urls http://0.0.0.0:<port>` (the Windows launchSettings profiles are untouched). The container Dashboard calls
+      the container API at `localhost:5080` (same container, server-to-server). `devcontainer.json` forwardPorts ->
+      `[15080, 15056]` (deliberately NOT 5080/5056, so they never clash with the Windows-local apps). Port map in README.
+      VERIFIED: Windows API/Dashboard (:5080/:5056) and container API/Dashboard (host :15080/:15056) all returned HTTP 200
+      AT THE SAME TIME; in the Windows browser `http://localhost:15056` loaded the list, investigate id=3 (prompt) ->
+      Escalate, Truth -> FRAUD (isFraud=true); `:5056` (Windows) stayed up throughout.
+    * Existing `db` + `fraud_pgdata` reused (6,362,620 rows intact); no second container/volume; Docker socket not mounted.
 
 ## How we work
 

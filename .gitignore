@@ -3,6 +3,9 @@ bin/
 obj/
 *.user
 .vs/
+# Linux/container build outputs (redirected here by Directory.Build.props so they never
+# share bin/obj with the Windows build).
+artifacts.linux/
 
 # --- Raw datasets: large, from Kaggle - NEVER commit (put the PaySim CSV here) ---
 data/*

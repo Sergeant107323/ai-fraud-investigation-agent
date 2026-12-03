@@ -10,6 +10,14 @@ services:
   dev:
     image: mcr.microsoft.com/dotnet/sdk:11.0   # .NET SDK 11.0.100
     env_file: .env
+    # Publish the container apps on DISTINCT host ports so they can run at the SAME time as the
+    # Windows-local apps (which use 5080/5056) without clashing. Inside the container the apps
+    # keep 5080/5056; run them bound to 0.0.0.0 (launchSettings uses localhost, so override):
+    #   dotnet run --project src/FraudAgent.Api       -- --urls http://0.0.0.0:5080
+    #   dotnet run --project src/FraudAgent.Dashboard  -- --urls http://0.0.0.0:5056
+    ports:
+      - "15080:5080"                           # container API       -> http://localhost:15080
+      - "15056:5056"                           # container Dashboard -> http://localhost:15056
     volumes:
       - .:/workspace                           # this repo/worktree, bind-mounted
     working_dir: /workspace

@@ -7,7 +7,9 @@
   ],
   "service": "dev",
   "workspaceFolder": "/workspace",
-  // API + Dashboard, forwarded to the Windows browser.
-  "forwardPorts": [5080, 5056],
+  // Host-published ports for the container apps (the compose `dev.ports` map them to the
+  // in-container 5080/5056). Deliberately NOT 5080/5056 so they never clash with the
+  // Windows-local API/Dashboard running at the same time.
+  "forwardPorts": [15080, 15056],
   "remoteUser": "root"
 }

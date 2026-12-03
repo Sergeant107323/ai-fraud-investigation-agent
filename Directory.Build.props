@@ -1,0 +1,23 @@
+<Project>
+
+  <!--
+    Separate Windows and Linux build outputs.
+
+    The repo is bind-mounted into the Linux dev container, so without this the container build
+    would write into the SAME bin/ and obj/ as a Windows build (Rider / VS / local dotnet).
+    obj/project.assets.json then gets Linux paths, and the next Windows build breaks until a
+    `dotnet restore` (and vice versa).
+
+    Keyed on DOTNET_RUNNING_IN_CONTAINER - the official .NET SDK image sets it to "true" - so
+    this applies ONLY inside the container. The Windows workflow is completely unchanged: same
+    bin/ and obj/ locations, no new settings on Windows.
+
+    ArtifactsPath implies UseArtifactsOutput=true, so EVERY project in the solution (src + tests,
+    present and future) puts bin/obj/publish under one `artifacts.linux/` folder at the repo
+    root. Nothing is hardcoded per project.
+  -->
+  <PropertyGroup Condition="'$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts.linux</ArtifactsPath>
+  </PropertyGroup>
+
+</Project>

@@ -213,7 +213,24 @@ Postgres — a **second** environment that leaves the Windows workflow untouched
 - **Env vars** (user-secrets from `%APPDATA%` aren't visible inside the container): copy
   `.env.example` → `.env` (gitignored) and set `ConnectionStrings__FraudDb` (points at the
   `db` service) and `OpenAI__ApiKey`.
-- **Ports:** 5080 (API) and 5056 (Dashboard) are forwarded to the Windows browser.
+- **Run the apps** inside the container (launchSettings uses `localhost`, so bind `0.0.0.0`):
+  ```
+  dotnet run --project src/FraudAgent.Api        -- --urls http://0.0.0.0:5080
+  dotnet run --project src/FraudAgent.Dashboard  -- --urls http://0.0.0.0:5056
+  ```
+- **Ports** — the container apps are published on **distinct** host ports, so they can run at
+  the **same time** as the Windows-local apps without clashing:
+
+  | | API | Dashboard |
+  |---|---|---|
+  | **Windows** (local) | http://localhost:5080 | http://localhost:5056 |
+  | **Container** (host side) | http://localhost:15080 | http://localhost:15056 |
+
+  Inside the container the Dashboard still calls the API at `http://localhost:5080` (same
+  container, server-to-server).
+- **Separate build outputs:** `Directory.Build.props` redirects the container's `bin`/`obj` to
+  `artifacts.linux/` (only when `DOTNET_RUNNING_IN_CONTAINER=true`), so container and Windows
+  builds never clobber each other — no "restore to fix it" when switching. Windows is unchanged.
 - **⚠️ Volume:** the compose project name is pinned (`name: aifraudinvestigationagent`) so a
   worktree folder can't fork the data — the container reuses the existing `fraud_pgdata`
   volume (6.3M rows). **Never** `docker compose down -v`; it deletes that data (~350s to reload).
