@@ -74,7 +74,7 @@ dotnet run --project src/FraudAgent.Agent -- exp1 25
 dotnet run --project src/FraudAgent.Agent -- exp2 25
 dotnet run --project src/FraudAgent.Agent -- exp3-rag 25
 
-# API + Dashboard (ports: Windows 5080/5056; container, when on feature/devcontainer, 15080/15056)
+# API + Dashboard (ports: Windows 5080/5056; dev container 15080/15056 on the host)
 dotnet run --project src/FraudAgent.Api
 dotnet run --project src/FraudAgent.Dashboard
 
@@ -135,6 +135,13 @@ dotnet test FraudAgent.slnx
   - Verified: 52 tests green in-container; Windows build/test (no restore) unaffected after a
     container build; all four ports live at once; container dashboard reachable from the Windows
     browser (investigate id=3 -> Escalate, truth -> FRAUD).
+
+- [ ] **Step 9** - CI: Testcontainers + GitHub Actions (spec: `docs/STEP9_ci.md`).
+  Self-contained API tests (WebApplicationFactory + Testcontainers pgvector + committed seed
+  exported from the real DB; env-var fallback to an existing DB), no OpenAI key in CI.
+  After this step a PR merges on analyst LGTM **and** green CI.
+- [ ] **Step 10** - Sandboxed tool execution for the agent (threat model, isolated runtime;
+  owns the Docker-socket decision). Spec to be written.
 
 ## How we work
 

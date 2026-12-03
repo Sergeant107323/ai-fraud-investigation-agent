@@ -1,0 +1,77 @@
+# Step 9 - CI: self-contained integration tests (Testcontainers) + GitHub Actions
+
+## Goal
+
+Every push / PR runs the whole test suite automatically on GitHub Actions - with NO local
+database, NO PaySim CSV and NO OpenAI key. The API tests become self-contained:
+`WebApplicationFactory` (already in `ApiFixture`) + **Testcontainers** for Postgres/pgvector,
+seeded with a small, committed data set.
+
+Rule after this step: a PR is merged on **LGTM from the analyst AND a green CI run**.
+
+## Key decisions (from the brain)
+
+1. **Testcontainers + WebApplicationFactory** (the mature .NET pattern). The fixture starts its
+   own `pgvector/pgvector:pg16` container (same image as `docker-compose.yml`), applies
+   `schema.sql` + `schema_rag.sql`, then the seed.
+2. **Fallback for existing environments:** if `ConnectionStrings__FraudDb` is set, the tests use
+   that database instead of starting a container. This keeps the dev container working (Docker
+   socket is deliberately NOT mounted there - that decision belongs to Step 10, the sandbox) and
+   still allows running against the full 6.3M-row DB on Windows. CI never sets it -> Testcontainers.
+3. **Seed = a small deterministic EXPORT from the real local DB**, committed as SQL
+   (e.g. `tests/FraudAgent.Api.Tests/Seed/seed.sql`), produced by a small, re-runnable export
+   script/tool that is also committed. Real PaySim rows, not hand-written fakes.
+4. **No OpenAI anywhere in CI.** The LLM is already faked at the HTTP transport
+   (`CannedOpenAIHandler`), embeddings by `FakeEmbedder`. CI must not require or reference an
+   OpenAI secret.
+5. **Evals stay out of CI** (real model = cost + non-determinism). CI = deterministic tests only.
+
+## What the seed must contain (derive the exact set from the tests, then verify)
+
+- Transaction `id=3` and the full account history the tests use (`C553264065`, `C1305486145`, ...).
+- At least 50 rows matching `ScoringService.FlagPredicateSql` (list test: `pageSize=50`,
+  `flaggedOnly=true`) and enough rows for the paging tests (pages 2-3 with `pageSize=7`, both
+  `flaggedOnly=true/false`), plus unflagged rows so that flagged total < table total.
+- `transaction_labels` rows ONLY for the seeded transaction ids (incl. `id=3` -> fraud).
+  No-leakage rule unchanged: labels stay in their own table.
+- `playbook_chunks`: the existing playbook chunks (real 1536-dim vectors exported from the local
+  DB are fine; no OpenAI call needed). Retrieval results must carry the `.md]` source marker the
+  RAG tests check.
+- Keep the seed small (target well under 1 MB) and deterministic (stable ordering, fixed ids).
+
+## Constraints
+
+- NO-LEAKAGE rules from CLAUDE.md unchanged; the no-leakage tests must run in CI.
+- Tests keep running non-parallel (`AssemblyInfo.cs`: shared SQL capture + canned LLM queue).
+- Windows workflow and dev container keep working (fallback, decision 2).
+- Never touch the local `fraud_pgdata` volume; never `docker compose down -v`.
+- No secrets in the repo or in the workflow.
+
+## Deliverables
+
+1. `ApiFixture`: Testcontainers Postgres (pgvector image) + schema + seed, started once per test
+   run (`IAsyncLifetime` / xUnit v3 assembly or collection fixture); fallback to
+   `ConnectionStrings__FraudDb` when it is set.
+2. Seed SQL + the export script/tool that regenerates it from the local DB (documented command).
+3. `.github/workflows/ci.yml`: on push to `main` and on pull requests; `ubuntu-latest`;
+   `actions/setup-dotnet` with .NET `11.0.x`; `dotnet build` + `dotnet test FraudAgent.slnx`;
+   NuGet cache; upload test results (trx) as an artifact on failure.
+4. README: CI badge + short "Tests" section (how tests run: Testcontainers by default,
+   env-var fallback; no OpenAI key needed).
+5. CLAUDE.md: Step 9 status + update the Commands section.
+
+## Verification (report each)
+
+1. Locally on Windows with `ConnectionStrings__FraudDb` UNSET: `dotnet test` starts a
+   Testcontainers Postgres and all tests are green (52 or more).
+2. Locally with `ConnectionStrings__FraudDb` set to the full DB: still green.
+3. Inside the dev container (env var set via `.env`): still green.
+4. GitHub Actions run on the PR: green, and the log shows no OpenAI secret used.
+5. Negative check: temporarily break the no-leakage boundary on a throwaway commit (e.g. a tool
+   query that touches `transaction_labels`) -> CI goes red on the no-leakage test. Revert.
+6. Seed size and test-run duration in CI recorded in CLAUDE.md.
+
+## Out of scope
+
+- Evals in CI, the tool-execution sandbox (Step 10), Docker socket in the dev container,
+  non-root dev container user, branch-protection settings on GitHub (manual, Sergei).

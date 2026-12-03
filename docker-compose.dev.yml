@@ -28,4 +28,4 @@ services:
     depends_on:
       - db
     # Reaches Postgres as host `db` on the project network (see .env ConnectionStrings__FraudDb).
-    # NOTE: the Docker socket is deliberately NOT mounted here - that belongs to Step 9.
+    # NOTE: the Docker socket is deliberately NOT mounted here - that belongs to Step 10 (sandbox).

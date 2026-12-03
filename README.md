@@ -45,14 +45,14 @@ is less "it works" than **what is isolated from what**:
 |-------|----------|------|--------|
 | **Data** — `transaction_labels` in a separate table | the ground-truth label | the agent & its tools (features only) | shipped |
 | **Policy Gate** — SK function-invocation filter, tool allow-list | which tools may run | anything off the allow-list, at runtime (block + log) | shipped |
-| **Dev container** — Linux container on a pinned compose project | the build / test / run environment | the host; reproducible, data-volume-safe | `feature/devcontainer` |
-| **Sandboxed tool execution** — isolated runtime for the agent's tools | the agent's side effects | host filesystem, DB credentials, network (blast-radius control) | planned (Step 9) |
+| **Dev container** — Linux container on a pinned compose project | the build / test / run environment | the host; reproducible, data-volume-safe | shipped (Step 8) |
+| **Sandboxed tool execution** — isolated runtime for the agent's tools | the agent's side effects | host filesystem, DB credentials, network (blast-radius control) | planned (Step 10) |
 
 These are intentional, not incidental: the compose project name is **pinned** so a worktree
 folder can't fork the 6.3M-row data volume; the Docker socket is **deliberately not** mounted
-into the dev container (that attack surface belongs to the Step 9 sandbox, not here); and the
+into the dev container (that attack surface belongs to the Step 10 sandbox, not here); and the
 dev container is a **second** environment — the original local workflow keeps working
-unchanged. Step 9 will carry an explicit **threat model** for the tool-execution sandbox:
+unchanged. Step 10 will carry an explicit **threat model** for the tool-execution sandbox:
 what the agent is isolated *from* (host, credentials, network) and the blast radius if a tool
 misbehaves.
 
