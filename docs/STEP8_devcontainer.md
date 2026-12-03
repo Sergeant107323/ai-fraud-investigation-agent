@@ -22,8 +22,9 @@ debugging inside containers). Keep the setup minimal and readable - he will expl
 - Watch Windows -> Linux pitfalls: path case sensitivity (data/playbook files),
   CRLF line endings (add `.gitattributes` for `*.sh` / `*.sql`), file permissions and
   a non-root user inside the container.
-- Next step (Step 9) will add a sandboxed tool-execution container for the agent.
-  Do NOT mount the Docker socket into `dev` now - that decision belongs to Step 9.
+- A later step - Step 10 (sandbox; was "Step 9" before CI was inserted as Step 9) - will add
+  a sandboxed tool-execution container for the agent.
+  Do NOT mount the Docker socket into `dev` now - that decision belongs to Step 10.
 
 ## Deliverables
 
