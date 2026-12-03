@@ -144,3 +144,7 @@ dotnet test FraudAgent.slnx
 - Keep this file the single source of truth so brain and hands never drift.
 - Detailed step-by-step verification logs live in git commit messages and `evals/*.json`, not here -
   this file tracks decisions, current state, and key numbers.
+- Each step goes through a PR. The analyst reviews in the PR; a review comment "LGTM" on the
+  latest commit = approval to merge (single GitHub account, so no formal approve). LGTM is tied
+  to the commit it was left on - check the PR for new commits after it; if there are any, the
+  LGTM is stale and needs a fresh review.
