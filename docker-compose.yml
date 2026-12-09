@@ -11,7 +11,9 @@ services:
       POSTGRES_PASSWORD: fraud
       POSTGRES_DB: fraud
     ports:
-      - "5432:5432"
+      # Loopback only: the dev credentials above are public, so the DB must not be
+      # reachable from the LAN. Containers on the compose network still use db:5432.
+      - "127.0.0.1:5432:5432"
     volumes:
       - fraud_pgdata:/var/lib/postgresql/data
       # Schema runs ONLY on a fresh (empty) data dir -> no-op for the existing 6.3M-row
