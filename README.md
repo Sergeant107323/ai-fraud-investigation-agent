@@ -3,23 +3,23 @@
 An LLM-driven agent on **.NET 11 / C# 15** that **investigates** flagged financial
 transactions and writes a human-readable case report with a verdict. It does **not**
 classify fraud with machine learning: a rule-based scoring layer flags suspicious
-transactions, and the agent reasons about *why* a flagged transaction looks suspicious —
-like a human fraud analyst — then recommends **clear** or **escalate**.
+transactions, and the agent reasons about *why* a flagged transaction looks suspicious -
+like a human fraud analyst - then recommends **clear** or **escalate**.
 
 A portfolio project demonstrating **".NET + AI agents"**: tool calling, RAG, a Policy
-Gate, evals, and a Blazor dashboard — built on backend strengths, not Python/ML.
+Gate, evals, and a Blazor dashboard - built on backend strengths, not Python/ML.
 
-![The Blazor dashboard — per-row prompt vs RAG verdicts, compared against ground truth](docs/dashboard.png)
+![The Blazor dashboard - per-row prompt vs RAG verdicts, compared against ground truth](docs/dashboard.png)
 
 ## What's in it
 
-- **Agent** — Semantic Kernel orchestrates investigate → call tools → reason → structured verdict.
-- **Two knowledge strategies, A/B comparable** — a grounded **system prompt** vs a **RAG**
+- **Agent** - Semantic Kernel orchestrates investigate → call tools → reason → structured verdict.
+- **Two knowledge strategies, A/B comparable** - a grounded **system prompt** vs a **RAG**
   playbook retrieved from pgvector. Both are measured on the same frozen eval set.
-- **Policy Gate** — a Semantic Kernel function-invocation filter enforces a tool allow-list
+- **Policy Gate** - a Semantic Kernel function-invocation filter enforces a tool allow-list
   and audits every call, so the no-leakage rule is a runtime guarantee, not a comment.
-- **Evals** — a fixed, balanced set scored against ground-truth labels (precision / recall).
-- **Dashboard** — a Blazor UI to browse transactions, run the agent in both modes, read its
+- **Evals** - a fixed, balanced set scored against ground-truth labels (precision / recall).
+- **Dashboard** - a Blazor UI to browse transactions, run the agent in both modes, read its
   reasoning, and compare the verdict against ground truth, side by side.
 
 ## Non-negotiable design rule: no data leakage
@@ -29,11 +29,11 @@ that the agent and its tools **never read**. The agent sees **features only** (t
 `transactions` table). Labels are used **only** to score the agent (and to reveal "truth"
 to the *human* in the dashboard, through a separate endpoint the agent cannot call).
 
-This is enforced two ways — **defense in depth**:
-1. **Structurally** — labels are not an agent tool; the agent has no way to reach them.
-2. **Policy Gate** — a Semantic Kernel function-invocation filter with a tool allow-list
+This is enforced two ways - **defense in depth**:
+1. **Structurally** - labels are not an agent tool; the agent has no way to reach them.
+2. **Policy Gate** - a Semantic Kernel function-invocation filter with a tool allow-list
    (`GetTransaction`, `GetAccountHistory`, `SearchPlaybook`). Any call outside it is
-   **blocked and logged** — the log line is the audit trail.
+   **blocked and logged** - the log line is the audit trail.
 
 ## Isolation & environments
 
@@ -43,16 +43,17 @@ is less "it works" than **what is isolated from what**:
 
 | Layer | Isolates | From | Status |
 |-------|----------|------|--------|
-| **Data** — `transaction_labels` in a separate table | the ground-truth label | the agent & its tools (features only) | shipped |
-| **Policy Gate** — SK function-invocation filter, tool allow-list | which tools may run | anything off the allow-list, at runtime (block + log) | shipped |
-| **Dev container** — Linux container on a pinned compose project | the build / test / run environment | the host; reproducible, data-volume-safe | shipped (Step 8) |
-| **Sandboxed tool execution** — isolated runtime for the agent's tools | the agent's side effects | host filesystem, DB credentials, network (blast-radius control) | planned (Step 10) |
+| **Data** - `transaction_labels` in a separate table | the ground-truth label | the agent & its tools (features only) | shipped |
+| **Policy Gate** - SK function-invocation filter, tool allow-list | which tools may run | anything off the allow-list, at runtime (block + log) | shipped |
+| **Dev container** - Linux container on a pinned compose project | the build / test / run environment | the host; reproducible, data-volume-safe | shipped (Step 8) |
+| **Coding agent in a container** - Claude Code runs inside the dev container, non-root, own repo clone, scoped token | the AI coding agent itself | host secrets, system folders, the owner DB credentials; read-only DB role, egress allow-list | planned (Step 10) |
+| **Sandboxed tool execution** - isolated runtime for the agent's tools | the agent's side effects | host filesystem, DB credentials, network (blast-radius control) | planned (Step 11) |
 
 These are intentional, not incidental: the compose project name is **pinned** so a worktree
 folder can't fork the 6.3M-row data volume; the Docker socket is **deliberately not** mounted
-into the dev container (that attack surface belongs to the Step 10 sandbox, not here); and the
-dev container is a **second** environment — the original local workflow keeps working
-unchanged. Step 10 will carry an explicit **threat model** for the tool-execution sandbox:
+into the dev container (that attack surface belongs to the Step 11 sandbox, not here); and the
+dev container is a **second** environment - the original local workflow keeps working
+unchanged. Step 11 will carry an explicit **threat model** for the tool-execution sandbox:
 what the agent is isolated *from* (host, credentials, network) and the blast radius if a tool
 misbehaves.
 
@@ -81,7 +82,7 @@ misbehaves.
 - **Verdict:** a C# 15 discriminated `union` kept in pure domain logic; the LLM emits a
   flat DTO via structured output, mapped into the union.
 - **RAG:** a fraud-pattern playbook embedded into pgvector; the agent retrieves guidance
-  with the `SearchPlaybook` tool (knowledge only — no transaction rows are embedded).
+  with the `SearchPlaybook` tool (knowledge only - no transaction rows are embedded).
 
 ## Stack
 
@@ -114,13 +115,13 @@ evals/eval_set.json         the frozen, balanced eval set (reproducible)
 An interactive eval-explorer, not a production triage tool. For a flagged transaction it
 shows three columns side by side:
 
-- **Agent · prompt** — the verdict from the grounded-prompt strategy, with reasoning + evidence.
-- **Agent · RAG** — the verdict from the RAG strategy, with a "playbook retrieved" badge and
+- **Agent · prompt** - the verdict from the grounded-prompt strategy, with reasoning + evidence.
+- **Agent · RAG** - the verdict from the RAG strategy, with a "playbook retrieved" badge and
   the citation it used.
-- **Reality** — the ground-truth label, shown to the *human only*, with each verdict scored
+- **Reality** - the ground-truth label, shown to the *human only*, with each verdict scored
   **caught fraud / missed fraud / false alarm** by the same rule the eval uses.
 
-The scorer flags ~19% of the dataset (a deliberately wide net — high recall, low precision);
+The scorer flags ~19% of the dataset (a deliberately wide net - high recall, low precision);
 the point of the dashboard is to watch the agent do the *precision* work the scorer cannot.
 
 ## Running it
@@ -170,40 +171,40 @@ Prediction mapping: `Escalate` ⇒ fraud; `Clear`/`NeedsMoreInfo` ⇒ not fraud.
 
 **The story these numbers tell:**
 
-- **baseline under-flags** — it waits for a downstream cash-out this dataset does not
+- **baseline under-flags** - it waits for a downstream cash-out this dataset does not
   record, so it clears most fraud (recall 16%).
-- **exp1 over-flags** — "always escalate" hits 100% recall but escalates *everything*
+- **exp1 over-flags** - "always escalate" hits 100% recall but escalates *everything*
   (precision only 50% because the set is balanced; on the real ~0.67% base rate it would be
   ~0.7%). A degenerate win, not a real one.
-- **exp2 is the honest win** — a hint grounded in our own EDA (for a `TRANSFER`, the fraud
+- **exp2 is the honest win** - a hint grounded in our own EDA (for a `TRANSFER`, the fraud
   tell is the destination balances staying at zero = money moved off-book) gives **100%
   precision, zero false alarms**, catching every fraudulent transfer.
-- **exp3-rag matches exp2** — the same knowledge, now retrieved from the pgvector playbook
+- **exp3-rag matches exp2** - the same knowledge, now retrieved from the pgvector playbook
   instead of hardcoded: same quality, but maintainable and auditable.
 
 **The CASH_OUT limit (a deliberate finding).** Every residual miss is a `CASH_OUT`:
 fraudulent and legitimate cash-outs are near-indistinguishable on *single-transaction*
 features (amounts overlap, destination balances reconcile for both). Neither feature
-engineering nor RAG lifts this with the fields used here — the separating signal is
+engineering nor RAG lifts this with the fields used here - the separating signal is
 multi-transaction (velocity, account-graph, behavioral). See **Roadmap**.
 
-**Empirically tested — two hypotheses, both rejected.**
+**Empirically tested - two hypotheses, both rejected.**
 (1) *Single-transaction balance pattern* (origin and destination both drained to zero):
 15 true frauds vs 5,018 false positives (precision 0.3%). ~99% of fraudulent cash-outs have
 the destination balance increasing, exactly like legitimate ones.
 (2) *Account-history / sequence* (the origin received a large inbound transfer shortly
-before — the mule chain): zero fraudulent cash-outs matched (precision 0%, recall 0%). In
+before - the mule chain): zero fraudulent cash-outs matched (precision 0%, recall 0%). In
 this data the fraudulent TRANSFER and CASH_OUT originate from the same victim account, not a
 traceable mule chain.
 CASH_OUT is undetectable here on both single-transaction and sequence features: the
 separating signal (device, account age, external graph) is not in the dataset. The ceiling
 is a confirmed data limit.
 
-**Why — it's baked into the data generation.** Per the PaySim dataset description
+**Why - it's baked into the data generation.** Per the PaySim dataset description
 (Kaggle `ealaxi/paysim1`; Lopez-Rojas et al., *PaySim: A Financial Mobile Money Simulator
 for Fraud Detection*, EMSS 2016), `isFraud` marks transactions made by the simulation's
-fraudulent agents — modeling account takeover, "empty the funds by transferring to another
-account and then cashing out of the system" — not a feature-based rule. Fraudulent cash-outs
+fraudulent agents - modeling account takeover, "empty the funds by transferring to another
+account and then cashing out of the system" - not a feature-based rule. Fraudulent cash-outs
 are generated to resemble legitimate ones, so no observable feature separates them by
 construction. The dataset's only built-in detection rule, `isFlaggedFraud`, is a naive
 threshold (a single transfer over 200,000) and does not address CASH_OUT.
@@ -218,15 +219,26 @@ pagination), verdict mapping, and the dashboard components (bUnit).
 
 ## How it was built
 
-Spec-driven: each step is a doc under `docs/`, implemented against it. The API + dashboard
-were built **in parallel by two agents** working in separate git worktrees against a
-**frozen API contract** (`docs/STEP7_api_contract.md`) — they never saw each other's code
-and merged with zero conflicts and zero integration fixes.
+Agent-first and spec-driven, with a clear split of roles:
+
+- **"Brain" (human + analyst chat)** owns architecture and decisions. Each step is written
+  first as a spec under `docs/STEPx_*.md` with its intent (*why*), non-goals and
+  verification checks; `CLAUDE.md` is the single source of truth both sides work from.
+- **"Hands" (Claude Code)** implements a step against its spec on a feature branch and opens
+  a **pull request**. The analyst reviews it; an "LGTM" on the latest commit is the merge
+  signal. Spec/docs-only changes may go straight to `main`; any code, config, workflow or
+  test change goes through a PR.
+- **Verification over trust:** a change is accepted on evidence (tests, the frozen eval set,
+  the no-leakage checks), not on how plausible the generated code looks.
+
+The API + dashboard were built **in parallel by two agents** working in separate git
+worktrees against a **frozen API contract** (`docs/STEP7_api_contract.md`) - they never saw
+each other's code and merged with zero conflicts and zero integration fixes.
 
 ## Dev container
 
 A Linux dev container (`.devcontainer/`) runs the whole solution next to the existing
-Postgres — a **second** environment that leaves the Windows workflow untouched.
+Postgres - a **second** environment that leaves the Windows workflow untouched.
 
 - **Open:** VS Code → *Reopen in Container*, or by hand:
   `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d dev` then
@@ -239,7 +251,7 @@ Postgres — a **second** environment that leaves the Windows workflow untouched
   dotnet run --project src/FraudAgent.Api        -- --urls http://0.0.0.0:5080
   dotnet run --project src/FraudAgent.Dashboard  -- --urls http://0.0.0.0:5056
   ```
-- **Ports** — the container apps are published on **distinct** host ports, so they can run at
+- **Ports** - the container apps are published on **distinct** host ports, so they can run at
   the **same time** as the Windows-local apps without clashing:
 
   | | API | Dashboard |
@@ -249,29 +261,30 @@ Postgres — a **second** environment that leaves the Windows workflow untouched
 
   Inside the container the Dashboard still calls the API at `http://localhost:5080` (same
   container, server-to-server). The host-side ports are bound to `127.0.0.1` only (not all
-  interfaces) — these apps spend the OpenAI key on every investigation, so they must not be
+  interfaces) - these apps spend the OpenAI key on every investigation, so they must not be
   reachable from the LAN.
 - **Separate build outputs:** `Directory.Build.props` redirects the container's `bin`/`obj` to
   `artifacts.linux/` (only when `DOTNET_RUNNING_IN_CONTAINER=true`), so container and Windows
-  builds never clobber each other — no "restore to fix it" when switching. Windows is unchanged.
+  builds never clobber each other - no "restore to fix it" when switching. Windows is unchanged.
 - **⚠️ Volume:** the compose project name is pinned (`name: aifraudinvestigationagent`) so a
-  worktree folder can't fork the data — the container reuses the existing `fraud_pgdata`
+  worktree folder can't fork the data - the container reuses the existing `fraud_pgdata`
   volume (6.3M rows). **Never** `docker compose down -v`; it deletes that data (~350s to reload).
 
 ## Roadmap
 
-- **CI** — GitHub Actions on every push / PR: `dotnet test` across the solution, with a
-  `pgvector/pgvector` service container (schema + small seed) for the API's real-SQL tests.
-  No OpenAI key needed — the LLM is mocked behind `IChatCompletionService`. Status badge here.
-- **Model / vendor comparison** — swap the chat model behind `IChatCompletionService` and
+- **CI** (Step 9, spec in `docs/STEP9_ci.md`) - GitHub Actions on every push / PR:
+  `dotnet test` across the solution, with a throw-away `pgvector/pgvector` database via
+  Testcontainers (schema + a small committed seed) for the API's real-SQL tests. No OpenAI
+  key needed - the LLM is mocked behind `IChatCompletionService`.
+- **Model / vendor comparison** - swap the chat model behind `IChatCompletionService` and
   re-run the same frozen eval set, comparing quality through the eval harness (the design
   already supports a one-line swap; a natural extension of the prompt/RAG experiments).
-- **CASH_OUT detection** — needs a richer dataset (device, account age, velocity, external
+- **CASH_OUT detection** - needs a richer dataset (device, account age, velocity, external
   graph); on PaySim it is undetectable *by construction* (see the CASH_OUT note above), so
   this is deferred pending better data, not in progress on this one.
-- **Real-time** — the synchronous investigate call becomes an async consumer off a broker;
+- **Real-time** - the synchronous investigate call becomes an async consumer off a broker;
   verdicts emitted to Kafka as an audit/event stream for reporting.
-- **Reliability** — retries, backoff, idempotency around the model and tools.
+- **Reliability** - retries, backoff, idempotency around the model and tools.
 
 ## Notes
 
