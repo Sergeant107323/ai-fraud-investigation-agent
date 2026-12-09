@@ -53,6 +53,8 @@ reliability, evals), built on backend strengths - not Python/ML.
 - Code comments in English.
 - Keep union types in **pure domain logic** only, not at serialization/EF/SK boundaries.
 - Each step is small and verified before moving on.
+- Commit messages: keep the `Co-Authored-By: Claude` trailer; do NOT add `Claude-Session` links
+  or any other session URLs (the repo is public).
 
 - Token hygiene: run `dotnet build`/`dotnet test` with `-v q` and report only the summary + errors;
   never cat large files (`data/*`, seed SQL with vectors, CI logs) - use `wc` / `head` / `grep`;
