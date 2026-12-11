@@ -22,9 +22,9 @@ debugging inside containers). Keep the setup minimal and readable - he will expl
 - Watch Windows -> Linux pitfalls: path case sensitivity (data/playbook files),
   CRLF line endings (add `.gitattributes` for `*.sh` / `*.sql`), file permissions and
   a non-root user inside the container.
-- A later step - Step 10 (sandbox; was "Step 9" before CI was inserted as Step 9) - will add
+- A later step - Step 12 (sandbox; was "Step 9" before CI was inserted as Step 9) - will add
   a sandboxed tool-execution container for the agent.
-  Do NOT mount the Docker socket into `dev` now - that decision belongs to Step 10.
+  Do NOT mount the Docker socket into `dev` now - that decision belongs to Step 12.
 
 ## Deliverables
 
@@ -51,7 +51,7 @@ debugging inside containers). Keep the setup minimal and readable - he will expl
 
 ## Result
 
-Dev container (spec: `docs/STEP8_devcontainer.md`). Branch
+Dev container. Branch
 `feature/devcontainer` (worktree `../fraud-devcontainer`), PR #1 (merged; branch and worktree since removed).
 
 - Linux dev container alongside the existing Postgres (reuses `fraud_pgdata`/`fraud-agent-db`,
