@@ -2,9 +2,8 @@
 
 ## What this is
 
-An LLM-driven agent (on .NET) that **investigates** flagged financial transactions and writes a
-case report with a verdict (clear / escalate). No ML classifier: a scoring layer flags, the agent
-reasons about _why_. Portfolio project for ".NET + AI agents" (tool calling, RAG, reliability, evals).
+An LLM-driven agent (on .NET) that **investigates** flagged financial transactions and writes a case report with a verdict (clear / escalate).
+No ML classifier: a scoring layer flags, the agent reasons about _why_. Portfolio project for ".NET + AI agents" (tool calling, RAG, reliability, evals).
 
 ## Non-negotiable design rules
 
@@ -93,7 +92,7 @@ dotnet test FraudAgent.slnx
 | 8 | Dev container | done | `docs/STEP8_devcontainer.md` |
 | 9 | CI: Testcontainers + GitHub Actions | planned | `docs/STEP9_ci.md` |
 | 10 | Coding agent (hands) in the dev container | planned | `docs/STEP10_agent_devcontainer.md` |
-| 11 | Split CLAUDE.md (core vs on-demand) | in progress | `docs/STEP11_claude_md_split.md` |
+| 11 | Split CLAUDE.md (core vs on-demand) | done | `docs/STEP11_claude_md_split.md` |
 | 12 | Sandboxed tool execution (threat model; Docker-socket decision) | planned, no spec yet | - |
 
 ## How we work
@@ -109,6 +108,7 @@ dotnet test FraudAgent.slnx
 - Exception: spec/docs-only changes written by the analyst (`docs/STEPx_*.md`, CLAUDE.md status,
   README wording) may go straight to `main`. Any code, config, workflow or test change goes
   through a PR - no exceptions.
+- Comment prefixes in PRs: hands - `[core]:`, analyst - `[arch]:`. LGTM counts only from `[arch]:` (one GitHub account for both).
 - Read `docs/STEPx_*.md` only for the step you are working on, and `docs/decisions/*.md` only
   when the task touches that decision. When a step is done, write its result into its STEP file
   and update its one row in the status table here - do not append history to this file.

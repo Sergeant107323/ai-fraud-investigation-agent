@@ -125,4 +125,4 @@ Step 9 merged: its committed seed (`tests/.../Seed/seed.sql` or wherever it land
 
 - Implemented on a branch via a PR (code/config change).
 - Renumbering (sandbox Step 10 -> Step 12 in README, `docker-compose.dev.yml`, CLAUDE.md)
-  is done in this step's PR, after Step 9 is merged.
+  was done in the Step 11 PR (#4).
