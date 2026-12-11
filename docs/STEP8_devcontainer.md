@@ -48,3 +48,20 @@ debugging inside containers). Keep the setup minimal and readable - he will expl
 - API inside the container on :5080, Dashboard on :5056, opened from the Windows browser.
 - Record `dotnet build` time on the Windows bind mount (baseline for a later WSL-filesystem comparison).
 - Update the CLAUDE.md status with Step 8 and the verified results.
+
+## Result
+
+Dev container (spec: `docs/STEP8_devcontainer.md`). Branch
+`feature/devcontainer` (worktree `../fraud-devcontainer`), PR #1 (merged; branch and worktree since removed).
+
+- Linux dev container alongside the existing Postgres (reuses `fraud_pgdata`/`fraud-agent-db`,
+  compose project name pinned so a worktree can't fork the volume). `.env.example` only, no real
+  secrets in git. `remoteUser: root` is a **deliberate temporary choice** - switching to a
+  non-root user is planned as a follow-up (not done, not blocking).
+- `Directory.Build.props` redirects container build output to `artifacts.linux/` (keyed on
+  `DOTNET_RUNNING_IN_CONTAINER`) so Windows and Linux builds never clobber each other's `bin`/`obj`.
+- Container apps published on host ports 15080/15056 (distinct from Windows-local 5080/5056),
+  bound to `127.0.0.1` only (these apps spend the OpenAI key - not safe to expose on the LAN).
+- Verified: 52 tests green in-container; Windows build/test (no restore) unaffected after a
+  container build; all four ports live at once; container dashboard reachable from the Windows
+  browser (investigate id=3 -> Escalate, truth -> FRAUD).

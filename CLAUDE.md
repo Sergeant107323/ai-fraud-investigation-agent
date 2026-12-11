@@ -2,14 +2,9 @@
 
 ## What this is
 
-An LLM-driven agent (on .NET) that **investigates** flagged financial transactions
-and produces a human-readable case report with a verdict. It does **not** classify
-fraud with machine learning: a scoring layer flags suspicious transactions, and this
-agent reasons about _why_ a flagged transaction looks suspicious - like a human fraud
-analyst would - then writes up the case and recommends clear / escalate.
-
-Goal: a portfolio project demonstrating ".NET + AI agents" (tool calling, RAG,
-reliability, evals), built on backend strengths - not Python/ML.
+An LLM-driven agent (on .NET) that **investigates** flagged financial transactions and writes a
+case report with a verdict (clear / escalate). No ML classifier: a scoring layer flags, the agent
+reasons about _why_. Portfolio project for ".NET + AI agents" (tool calling, RAG, reliability, evals).
 
 ## Non-negotiable design rules
 
@@ -23,15 +18,12 @@ reliability, evals), built on backend strengths - not Python/ML.
 
 ## Architecture (the "harness")
 
-- **Agent loop:** Semantic Kernel orchestrates investigate -> call tools -> reason -> report.
-- **Tools:** plain C# functions over Postgres (`GetTransaction`, `GetAccountHistory`, `SearchPlaybook`).
-- **RAG:** fraud-pattern playbook embedded in pgvector (`playbook_chunks`); knowledge only, never transaction rows.
-- **Eval:** compare the agent's verdict against `transaction_labels` (precision / recall), via a fixed frozen set.
-- **Policy Gate:** SK `IFunctionInvocationFilter` (`Policy/NoLeakagePolicyFilter.cs`) enforces a tool
-  allow-list; any other call is blocked (`PolicyViolationException`) and logged. Defense-in-depth
-  over the structural no-leakage separation (labels are not a tool).
-- **API + Dashboard:** Minimal API (`FraudAgent.Api`) + Blazor (`FraudAgent.Dashboard`) against a
-  frozen contract (`docs/STEP7_api_contract.md`); `truth` endpoint is the ONLY API code reading labels.
+- **Agent loop:** Semantic Kernel: investigate -> call tools -> reason -> report.
+- **Tools:** `GetTransaction`, `GetAccountHistory`, `SearchPlaybook` (C# over Postgres).
+- **RAG:** fraud-pattern playbook in pgvector (`playbook_chunks`); never transaction rows.
+- **Eval:** verdicts vs `transaction_labels` (precision / recall), fixed frozen set.
+- **Policy Gate:** SK filter (`src/FraudAgent.Agent/Policy/NoLeakagePolicyFilter.cs`): allow-list, block (`PolicyViolationException`) + log.
+- **API + Dashboard:** `FraudAgent.Api` / `FraudAgent.Dashboard` (`docs/STEP7_api_contract.md`); only `truth` reads labels.
 
 ## Stack
 
@@ -41,10 +33,8 @@ reliability, evals), built on backend strengths - not Python/ML.
   container `fraud-agent-db`, volume `aifraudinvestigationagent_fraud_pgdata`. **Never
   `docker compose down -v`** (and never a second volume/container with these names) - it holds
   the 6.3M-row load (~350s to rebuild).
-- Semantic Kernel 1.82.0. **Model:** OpenAI via `Microsoft.SemanticKernel.Connectors.OpenAI`,
-  behind `IChatCompletionService` (one-line vendor/model swap). Dev model `gpt-4.1-mini`.
-  (Anthropic.SDK 5.10.0 is binary-incompatible with SK 1.82.0 - MEAI version mismatch; revisit later.)
-- Embeddings: OpenAI `text-embedding-3-small` (1536-dim) behind `IEmbedder` (Voyage AI swaps in later).
+- Semantic Kernel 1.82.0. **Model:** OpenAI via `Microsoft.SemanticKernel.Connectors.OpenAI`, behind `IChatCompletionService`, dev `gpt-4.1-mini` (why not Anthropic: `docs/decisions/001-model-openai-via-sk.md`).
+- Embeddings: OpenAI `text-embedding-3-small` (1536-dim) behind `IEmbedder` (`docs/decisions/002-embeddings-behind-iembedder.md`).
 - Data access: Npgsql (plain SQL in the tools).
 - Dataset: PaySim, FULL 6,362,620 rows loaded (is_fraud=true: 8,213, ~0.129% base rate).
 
@@ -89,66 +79,22 @@ dotnet run --project src/FraudAgent.Dashboard
 dotnet test FraudAgent.slnx
 ```
 
-## Current status
+## Status
 
-- [x] **Step 1** - Postgres + schema (`transactions`, `transaction_labels`, `docker-compose.yml`, `schema.sql`).
-- [x] **Step 2** - `src/FraudAgent.Ingest`: PaySim loader (Npgsql binary COPY). Full dataset loaded,
-  no sampling. `--mode enriched/random` available if a smaller sample is ever needed.
-- [x] **Step 3** - `GetTransaction` tool + SK agent loop (`src/FraudAgent.Agent`). Automatic function
-  calling via `FunctionChoiceBehavior.Auto()`. Model behind `IChatCompletionService`.
-- [x] **Step 4** - Scoring layer (`Scoring/ScoringService.cs`, rule-based drain heuristic, no labels) +
-  `GetAccountHistory` tool + structured investigation. Verdict is a C# 15 `union`
-  (`Domain/Investigation.cs`: Clear | Escalate | NeedsMoreInfo), mapped from a flat DTO at the SK boundary.
-- [x] **Step 5** - RAG playbook over pgvector (`docs/playbook/*.md`, `Rag/PlaybookStore.cs`,
-  tool `SearchPlaybook`). Framed as a capability demo, not a metric chase.
-- [x] **Step 6** - Evals (`Eval/EvalHarness.cs`), fixed balanced set (`evals/eval_set.json`, seed
-  `fraud-eval-v1`, 25 fraud + 25 legit). Labels used ONLY in eval code, never by the agent.
-  **Results** (same frozen set each run):
-  | Run | Precision | Recall | Accuracy | F1 | Note |
-  |---|---|---|---|---|---|
-  | baseline | 40% | 16% | 46% | 0.229 | under-flags (waits for a cash-out signal that never appears) |
-  | exp1 (drain hint) | 50% | 100% | 50% | 0.667 | over-steer: escalates everything, no discrimination |
-  | exp2 (EDA-grounded hint) | **100%** | 52% | 76% | 0.684 | catches all TRANSFER fraud, 0 false alarms |
-  | exp3 (RAG) | **100%** | 52% | 76% | 0.684 | identical to exp2 - same knowledge, now retrievable/auditable |
-
-  **EDA finding:** TRANSFER fraud leaves destination balances at 0 (money off-book) in 99.4% of cases -
-  a clean, single-row signal. **CASH_OUT is a confirmed DATASET CEILING** (not a model failure): amounts
-  overlap, destination balances reconcile for fraud too, no mule-feed/twin-transfer pattern (0%). Neither
-  feature engineering nor RAG-precedent can lift it - the separating signal (device, velocity,
-  account-graph) isn't in PaySim's features. Root cause: PaySim's `isFraud` is assigned by the simulator's
-  agent-behavior rules, not derived from features, and fraudulent cash-outs are generated to resemble
-  legitimate ones (see README for the full writeup + two empirically-rejected candidate signals).
-  We do not chase CASH_OUT further. All results/misses: `evals/eval_results_*.json`.
-- [x] **Step 7** - API + Blazor dashboard, Policy Gate (merged to `main`).
-  - Policy Gate: allow-list `GetTransaction`/`GetAccountHistory`/`SearchPlaybook`, block+log via ILogger.
-  - `FraudAgent.Api`: Minimal API, modes `prompt` (exp2) / `rag` (exp3), separate `truth` endpoint
-    (only code reading labels). `tests/FraudAgent.Api.Tests`: 34 green, LLM mocked (canned HTTP handler,
-    no real OpenAI needed), no-leakage verified via real SQL capture (Npgsql ActivitySource).
-  - `FraudAgent.Dashboard`: Blazor against the frozen contract, Mock + Http clients, compare view
-    (prompt | rag | truth). `FraudAgent.Dashboard.Tests`: 18 green (bUnit).
-  - Both built in parallel in separate git worktrees against a frozen contract, merged with zero
-    conflicts. Whole solution: 52 tests green. Live E2E verified (dashboard -> real API, both modes,
-    truth, UI click-through).
-- [x] **Step 8** - Dev container (spec: `docs/STEP8_devcontainer.md`). Branch
-  `feature/devcontainer` (worktree `../fraud-devcontainer`), PR #1.
-  - Linux dev container alongside the existing Postgres (reuses `fraud_pgdata`/`fraud-agent-db`,
-    compose project name pinned so a worktree can't fork the volume). `.env.example` only, no real
-    secrets in git. `remoteUser: root` is a **deliberate temporary choice** - switching to a
-    non-root user is planned as a follow-up (not done, not blocking).
-  - `Directory.Build.props` redirects container build output to `artifacts.linux/` (keyed on
-    `DOTNET_RUNNING_IN_CONTAINER`) so Windows and Linux builds never clobber each other's `bin`/`obj`.
-  - Container apps published on host ports 15080/15056 (distinct from Windows-local 5080/5056),
-    bound to `127.0.0.1` only (these apps spend the OpenAI key - not safe to expose on the LAN).
-  - Verified: 52 tests green in-container; Windows build/test (no restore) unaffected after a
-    container build; all four ports live at once; container dashboard reachable from the Windows
-    browser (investigate id=3 -> Escalate, truth -> FRAUD).
-
-- [ ] **Step 9** - CI: Testcontainers + GitHub Actions (spec: `docs/STEP9_ci.md`).
-  Self-contained API tests (WebApplicationFactory + Testcontainers pgvector + committed seed
-  exported from the real DB; env-var fallback to an existing DB), no OpenAI key in CI.
-  After this step a PR merges on analyst LGTM **and** green CI.
-- [ ] **Step 10** - Sandboxed tool execution for the agent (threat model, isolated runtime;
-  owns the Docker-socket decision). Spec to be written.
+| Step | What | Status | Spec / result |
+|---|---|---|---|
+| 1 | Postgres + schema | done | `docs/STEP01-05_foundation.md` |
+| 2 | PaySim ingest (full dataset) | done | `docs/STEP01-05_foundation.md` |
+| 3 | `GetTransaction` + SK agent loop | done | `docs/STEP01-05_foundation.md` |
+| 4 | Scoring + investigation, union Verdict | done | `docs/STEP4_scoring_investigation.md`, `docs/STEP01-05_foundation.md` |
+| 5 | RAG playbook (pgvector) | done | `docs/STEP01-05_foundation.md` |
+| 6 | Evals, frozen set | done (exp2: P 100% / F1 0.684) | `docs/STEP6_evals_baseline.md` |
+| 7 | API + Blazor dashboard + Policy Gate | done (52 tests) | `docs/STEP7_api_contract.md` |
+| 8 | Dev container | done | `docs/STEP8_devcontainer.md` |
+| 9 | CI: Testcontainers + GitHub Actions | planned | `docs/STEP9_ci.md` |
+| 10 | Coding agent (hands) in the dev container | planned | `docs/STEP10_agent_devcontainer.md` |
+| 11 | Split CLAUDE.md (core vs on-demand) | in progress | `docs/STEP11_claude_md_split.md` |
+| 12 | Sandboxed tool execution (threat model; Docker-socket decision) | planned, no spec yet | - |
 
 ## How we work
 
@@ -156,8 +102,6 @@ dotnet test FraudAgent.slnx
 - Architecture & decisions come from the "brain" (the chat). They are written here first.
 - The "hands" (Claude Code) implement against this file and update the status above.
 - Keep this file the single source of truth so brain and hands never drift.
-- Detailed step-by-step verification logs live in git commit messages and `evals/*.json`, not here -
-  this file tracks decisions, current state, and key numbers.
 - Each step goes through a PR. The analyst reviews in the PR; a review comment "LGTM" on the
   latest commit = approval to merge (single GitHub account, so no formal approve). LGTM is tied
   to the commit it was left on - check the PR for new commits after it; if there are any, the
@@ -165,3 +109,12 @@ dotnet test FraudAgent.slnx
 - Exception: spec/docs-only changes written by the analyst (`docs/STEPx_*.md`, CLAUDE.md status,
   README wording) may go straight to `main`. Any code, config, workflow or test change goes
   through a PR - no exceptions.
+- Read `docs/STEPx_*.md` only for the step you are working on, and `docs/decisions/*.md` only
+  when the task touches that decision. When a step is done, write its result into its STEP file
+  and update its one row in the status table here - do not append history to this file.
+
+## Where detail lives
+
+- step specs + results: `docs/STEPx_*.md`
+- decisions and their reasons: `docs/decisions/*.md`
+- eval outputs: `evals/*.json`
