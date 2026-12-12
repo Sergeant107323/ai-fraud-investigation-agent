@@ -110,9 +110,8 @@ bash scripts/export-test-seed.sh
   to the commit it was left on - check the PR for new commits after it; if there are any, the
   LGTM is stale and needs a fresh review.
 - After Step 9: a PR merges only with `[arch]:` LGTM on the latest commit AND a green CI run on that commit.
-- Exception: spec/docs-only changes written by the analyst (`docs/STEPx_*.md`, CLAUDE.md status,
-  README wording) may go straight to `main`. Any code, config, workflow or test change goes
-  through a PR - no exceptions.
+- Everything goes through a PR - code, config, workflow, tests and docs, including the analyst's
+  specs. `main` is protected: no direct pushes, no bypass.
 - Comment prefixes in PRs: hands - `[core]:`, analyst - `[arch]:`. LGTM counts only from `[arch]:` (one GitHub account for both).
 - Read `docs/STEPx_*.md` only for the step you are working on, and `docs/decisions/*.md` only
   when the task touches that decision. When a step is done, write its result into its STEP file
