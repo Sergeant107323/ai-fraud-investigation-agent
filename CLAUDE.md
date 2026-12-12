@@ -109,6 +109,7 @@ bash scripts/export-test-seed.sh
   latest commit = approval to merge (single GitHub account, so no formal approve). LGTM is tied
   to the commit it was left on - check the PR for new commits after it; if there are any, the
   LGTM is stale and needs a fresh review.
+- After Step 9: a PR merges only with `[arch]:` LGTM on the latest commit AND a green CI run on that commit.
 - Exception: spec/docs-only changes written by the analyst (`docs/STEPx_*.md`, CLAUDE.md status,
   README wording) may go straight to `main`. Any code, config, workflow or test change goes
   through a PR - no exceptions.

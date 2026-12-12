@@ -170,6 +170,8 @@ Docker. Set `ConnectionStrings__FraudDb` to use an existing database instead (e.
 container, which has no Docker socket). GitHub Actions runs the same on every push to `main` and
 every PR; a change that makes the agent read `transaction_labels` turns CI red.
 
+The test seed is a PaySim excerpt under CC BY-SA 4.0; see `tests/FraudAgent.Api.Tests/Seed/`.
+
 ## Results (50-case balanced eval: 25 fraud + 25 legit, frozen set)
 
 Prediction mapping: `Escalate` ⇒ fraud; `Clear`/`NeedsMoreInfo` ⇒ not fraud.
