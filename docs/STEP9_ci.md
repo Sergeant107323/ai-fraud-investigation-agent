@@ -86,3 +86,37 @@ Rule after this step: a PR is merged on **LGTM from the analyst AND a green CI r
 
 - Evals in CI, the tool-execution sandbox (Step 12), Docker socket in the dev container,
   non-root dev container user, branch-protection settings on GitHub (manual, Sergei).
+
+## Result
+
+Done in PR #5 (squash). Run links are on the PR.
+
+- **Seed:** `tests/FraudAgent.Api.Tests/Seed/seed.sql` = 153,021 bytes (149 KiB), 1,754 lines. 843
+  real PaySim `transactions` (ids <= 800 plus the full history of the two accounts the tests use;
+  64 flagged by the scorer, 779 not), 843 `transaction_labels` for the SAME ids (7 fraud), 3
+  `playbook_chunks` with their real vectors. Deterministic: two exports gave identical md5.
+  Regenerate: `bash scripts/export-test-seed.sh` (read-only on `fraud-agent-db`).
+- **CI time:** whole job 43-48 s (setup-dotnet ~9 s, build ~10 s, test ~17 s, NuGet cache hit).
+  Local: 52 tests in ~10 s on Testcontainers (Windows).
+- **Design notes:** the fixture passes the connection string via `UseSetting` and a guard fails the
+  run if the API host does not use the intended database. The workflow has an extra
+  `Annotate failed tests` step (failed test names become annotations); no secrets involved.
+  `gh` is not installed locally; CI was read through the GitHub API and the plugin.
+
+### Verification report
+
+1. **Windows, env var unset:** 52/52 green (Api 34 + Dashboard 18). `docker events`: Ryuk and the
+   `pgvector/pgvector:pg16` container created, started, destroyed; Ryuk gone after ~6 s.
+   `docker ps -a` shows no leftovers, no new volumes.
+2. **Env var = full DB:** 52/52 green in 7 s, NO container started; DB still 6,362,620 rows.
+3. **Dev container** (temporary `.env`, no Docker socket inside): 52/52 green, no Testcontainers
+   started; `.env` and the dev container removed afterwards (no `down -v`).
+4. **GitHub Actions on the PR:** green (run 48914704727, 48 s; later green run 48915145363, 43 s).
+   The workflow has no `secrets.`; the log mentions neither OpenAI nor API keys (only the
+   runner's own `Secret source: Actions` line).
+5. **Negative check:** leak commit `b12df3e816073796eca6684d407eea0e0fb14efe` (GetTransaction
+   selects `transaction_labels.is_fraud`) -> CI **red**, run 48915015230, failed tests
+   `NoLeakageTests.Investigate_QueriesFeaturesOnly_NeverLabels` (prompt and rag) shown as
+   annotations. Revert `f6fe5446567f1e9af807de78b34b4a8f40defd7a` -> green again, run
+   48915145363. Both commits vanish on squash; the tool file is identical to `main`.
+6. **Recorded:** seed size and CI time above, one-line status in `CLAUDE.md`.

@@ -1,5 +1,7 @@
 # AI Fraud Investigation Agent
 
+[![CI](https://github.com/Sergeant107323/ai-fraud-investigation-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Sergeant107323/ai-fraud-investigation-agent/actions/workflows/ci.yml)
+
 An LLM-driven agent on **.NET 11 / C# 15** that **investigates** flagged financial
 transactions and writes a human-readable case report with a verdict. It does **not**
 classify fraud with machine learning: a rule-based scoring layer flags suspicious
@@ -154,9 +156,19 @@ dotnet run --project src/FraudAgent.Agent -- exp3-rag 25 # RAG
 dotnet run --project src/FraudAgent.Api          # http://localhost:5080
 dotnet run --project src/FraudAgent.Dashboard    # opens the UI, talks to :5080
 
-# tests
+# tests (the API tests start their own throw-away Postgres via Testcontainers - Docker required)
 dotnet test
 ```
+
+## Tests
+
+`dotnet test` runs everything (52 tests) and needs **no OpenAI key**: the LLM and the embedder are
+faked. The API tests hit real SQL on a throw-away `pgvector/pgvector:pg16` database that
+Testcontainers starts (schema + a small committed seed, `tests/FraudAgent.Api.Tests/Seed/seed.sql`,
+~150 KiB, regenerated read-only by `scripts/export-test-seed.sh`), so a fresh clone needs only
+Docker. Set `ConnectionStrings__FraudDb` to use an existing database instead (e.g. inside the dev
+container, which has no Docker socket). GitHub Actions runs the same on every push to `main` and
+every PR; a change that makes the agent read `transaction_labels` turns CI red.
 
 ## Results (50-case balanced eval: 25 fraud + 25 legit, frozen set)
 
@@ -272,10 +284,6 @@ Postgres - a **second** environment that leaves the Windows workflow untouched.
 
 ## Roadmap
 
-- **CI** (Step 9, spec in `docs/STEP9_ci.md`) - GitHub Actions on every push / PR:
-  `dotnet test` across the solution, with a throw-away `pgvector/pgvector` database via
-  Testcontainers (schema + a small committed seed) for the API's real-SQL tests. No OpenAI
-  key needed - the LLM is mocked behind `IChatCompletionService`.
 - **Model / vendor comparison** - swap the chat model behind `IChatCompletionService` and
   re-run the same frozen eval set, comparing quality through the eval harness (the design
   already supports a one-line swap; a natural extension of the prompt/RAG experiments).

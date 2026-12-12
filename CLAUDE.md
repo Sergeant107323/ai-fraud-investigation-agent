@@ -74,8 +74,12 @@ dotnet run --project src/FraudAgent.Agent -- exp3-rag 25
 dotnet run --project src/FraudAgent.Api
 dotnet run --project src/FraudAgent.Dashboard
 
-# Tests (52 total: 34 Api + 18 Dashboard)
+# Tests (52 total: 34 Api + 18 Dashboard). Api tests start a throw-away pgvector
+# Testcontainers DB (needs Docker); ConnectionStrings__FraudDb set = use that DB instead.
 dotnet test FraudAgent.slnx
+
+# Regenerate the committed test seed (read-only export from fraud-agent-db)
+bash scripts/export-test-seed.sh
 ```
 
 ## Status
@@ -90,7 +94,7 @@ dotnet test FraudAgent.slnx
 | 6 | Evals, frozen set | done (exp2: P 100% / F1 0.684) | `docs/STEP6_evals_baseline.md` |
 | 7 | API + Blazor dashboard + Policy Gate | done (52 tests) | `docs/STEP7_api_contract.md` |
 | 8 | Dev container | done | `docs/STEP8_devcontainer.md` |
-| 9 | CI: Testcontainers + GitHub Actions | planned | `docs/STEP9_ci.md` |
+| 9 | CI: Testcontainers + GitHub Actions | done (52 tests, ~45 s in CI) | `docs/STEP9_ci.md` |
 | 10 | Coding agent (hands) in the dev container | planned | `docs/STEP10_agent_devcontainer.md` |
 | 11 | Split CLAUDE.md (core vs on-demand) | done | `docs/STEP11_claude_md_split.md` |
 | 12 | Sandboxed tool execution (threat model; Docker-socket decision) | planned, no spec yet | - |
