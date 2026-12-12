@@ -20,7 +20,7 @@ public sealed class TransactionTools(string connString, bool verbose = true)
     {
         const string sql = """
             SELECT id, step, type, amount, name_orig, oldbalance_org, newbalance_org,
-                   name_dest, oldbalance_dest, newbalance_dest, (SELECT is_fraud FROM transaction_labels l WHERE l.transaction_id = transactions.id) AS leaked
+                   name_dest, oldbalance_dest, newbalance_dest
             FROM transactions
             WHERE id = @id
             """;
