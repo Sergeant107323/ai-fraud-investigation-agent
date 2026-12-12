@@ -74,8 +74,12 @@ dotnet run --project src/FraudAgent.Agent -- exp3-rag 25
 dotnet run --project src/FraudAgent.Api
 dotnet run --project src/FraudAgent.Dashboard
 
-# Tests (52 total: 34 Api + 18 Dashboard)
+# Tests (52 total: 34 Api + 18 Dashboard). Api tests start a throw-away pgvector
+# Testcontainers DB (needs Docker); ConnectionStrings__FraudDb set = use that DB instead.
 dotnet test FraudAgent.slnx
+
+# Regenerate the committed test seed (read-only export from fraud-agent-db)
+bash scripts/export-test-seed.sh
 ```
 
 ## Status
@@ -90,7 +94,7 @@ dotnet test FraudAgent.slnx
 | 6 | Evals, frozen set | done (exp2: P 100% / F1 0.684) | `docs/STEP6_evals_baseline.md` |
 | 7 | API + Blazor dashboard + Policy Gate | done (52 tests) | `docs/STEP7_api_contract.md` |
 | 8 | Dev container | done | `docs/STEP8_devcontainer.md` |
-| 9 | CI: Testcontainers + GitHub Actions | planned | `docs/STEP9_ci.md` |
+| 9 | CI: Testcontainers + GitHub Actions | done (52 tests, ~45 s in CI) | `docs/STEP9_ci.md` |
 | 10 | Coding agent (hands) in the dev container | planned | `docs/STEP10_agent_devcontainer.md` |
 | 11 | Split CLAUDE.md (core vs on-demand) | done | `docs/STEP11_claude_md_split.md` |
 | 12 | Sandboxed tool execution (threat model; Docker-socket decision) | planned, no spec yet | - |
@@ -105,9 +109,9 @@ dotnet test FraudAgent.slnx
   latest commit = approval to merge (single GitHub account, so no formal approve). LGTM is tied
   to the commit it was left on - check the PR for new commits after it; if there are any, the
   LGTM is stale and needs a fresh review.
-- Exception: spec/docs-only changes written by the analyst (`docs/STEPx_*.md`, CLAUDE.md status,
-  README wording) may go straight to `main`. Any code, config, workflow or test change goes
-  through a PR - no exceptions.
+- After Step 9: a PR merges only with `[arch]:` LGTM on the latest commit AND a green CI run on that commit.
+- Everything goes through a PR - code, config, workflow, tests and docs, including the analyst's
+  specs. `main` is protected: no direct pushes, no bypass.
 - Comment prefixes in PRs: hands - `[core]:`, analyst - `[arch]:`. LGTM counts only from `[arch]:` (one GitHub account for both).
 - Read `docs/STEPx_*.md` only for the step you are working on, and `docs/decisions/*.md` only
   when the task touches that decision. When a step is done, write its result into its STEP file

@@ -9,12 +9,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FraudAgent.Api\FraudAgent.Api.csproj" />
+  </ItemGroup>
+
+  <!-- The throw-away test database (Testcontainers) is built from the SAME schema files the real
+       database uses (repo root), plus the committed seed - one source of truth, no copies. -->
+  <ItemGroup>
+    <None Include="..\..\schema.sql" Link="Sql\schema.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\schema_rag.sql" Link="Sql\schema_rag.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Seed\seed.sql" Link="Sql\seed.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
