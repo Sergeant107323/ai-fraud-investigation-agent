@@ -93,3 +93,17 @@ FROZEN boundary between two parallel agents (backend + frontend); both build aga
 ## Constraints
 - .NET 11 / C# 15, comments in English. No-leakage holds (agent reads `transactions` only).
 - Model behind `IChatCompletionService`. Update Step 7 status in CLAUDE.md.
+
+## Result
+
+API + Blazor dashboard, Policy Gate (merged to `main`).
+
+- Policy Gate: allow-list `GetTransaction`/`GetAccountHistory`/`SearchPlaybook`, block+log via ILogger.
+- `FraudAgent.Api`: Minimal API, modes `prompt` (exp2) / `rag` (exp3), separate `truth` endpoint
+  (only code reading labels). `tests/FraudAgent.Api.Tests`: 34 green, LLM mocked (canned HTTP handler,
+  no real OpenAI needed), no-leakage verified via real SQL capture (Npgsql ActivitySource).
+- `FraudAgent.Dashboard`: Blazor against the frozen contract, Mock + Http clients, compare view
+  (prompt | rag | truth). `FraudAgent.Dashboard.Tests`: 18 green (bUnit).
+- Both built in parallel in separate git worktrees against a frozen contract, merged with zero
+  conflicts. Whole solution: 52 tests green. Live E2E verified (dashboard -> real API, both modes,
+  truth, UI click-through).

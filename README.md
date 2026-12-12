@@ -47,13 +47,13 @@ is less "it works" than **what is isolated from what**:
 | **Policy Gate** - SK function-invocation filter, tool allow-list | which tools may run | anything off the allow-list, at runtime (block + log) | shipped |
 | **Dev container** - Linux container on a pinned compose project | the build / test / run environment | the host; reproducible, data-volume-safe | shipped (Step 8) |
 | **Coding agent in a container** - Claude Code runs inside the dev container, non-root, own repo clone, scoped token | the AI coding agent itself | host secrets, system folders, the owner DB credentials; read-only DB role, egress allow-list | planned (Step 10) |
-| **Sandboxed tool execution** - isolated runtime for the agent's tools | the agent's side effects | host filesystem, DB credentials, network (blast-radius control) | planned (Step 11) |
+| **Sandboxed tool execution** - isolated runtime for the agent's tools | the agent's side effects | host filesystem, DB credentials, network (blast-radius control) | planned (Step 12) |
 
 These are intentional, not incidental: the compose project name is **pinned** so a worktree
 folder can't fork the 6.3M-row data volume; the Docker socket is **deliberately not** mounted
-into the dev container (that attack surface belongs to the Step 11 sandbox, not here); and the
+into the dev container (that attack surface belongs to the Step 12 sandbox, not here); and the
 dev container is a **second** environment - the original local workflow keeps working
-unchanged. Step 11 will carry an explicit **threat model** for the tool-execution sandbox:
+unchanged. Step 12 will carry an explicit **threat model** for the tool-execution sandbox:
 what the agent is isolated *from* (host, credentials, network) and the blast radius if a tool
 misbehaves.
 

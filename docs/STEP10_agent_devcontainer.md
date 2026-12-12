@@ -16,7 +16,7 @@ If an implementation choice does not clearly serve this intent - stop and ask.
 
 ## Non-goals
 
-- The tool-execution sandbox for the fraud agent itself (Step 11).
+- The tool-execution sandbox for the fraud agent itself (Step 12).
 - The cloud factory (GitHub Actions + `@claude`) - later.
 - Changing Sergei's own dev-container mode from Step 8 (bind mount, full DB, live
   Dashboard on 15080/15056). That mode stays as is; this step ADDS an agent mode.
@@ -124,5 +124,5 @@ Step 9 merged: its committed seed (`tests/.../Seed/seed.sql` or wherever it land
 ## Process notes
 
 - Implemented on a branch via a PR (code/config change).
-- Renumbering (sandbox Step 10 -> Step 11 in README, `docker-compose.dev.yml`, CLAUDE.md)
-  is done in this step's PR, after Step 9 is merged.
+- Renumbering (sandbox Step 10 -> Step 12 in README, `docker-compose.dev.yml`, CLAUDE.md)
+  was done in the Step 11 PR (#4).

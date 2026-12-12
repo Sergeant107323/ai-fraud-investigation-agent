@@ -51,3 +51,26 @@ now (agent as-is), then re-run after each change. The eval set is FIXED so runs 
 ## Constraints
 - .NET 11 / C# 15, comments in English. No-leakage holds (agent reads `transactions` only).
 - Keep model behind IChatCompletionService. Update Step 6 status in CLAUDE.md.
+
+## Result
+
+Evals (`Eval/EvalHarness.cs`), fixed balanced set (`evals/eval_set.json`, seed
+`fraud-eval-v1`, 25 fraud + 25 legit). Labels used ONLY in eval code, never by the agent.
+
+**Results** (same frozen set each run):
+
+| Run | Precision | Recall | Accuracy | F1 | Note |
+|---|---|---|---|---|---|
+| baseline | 40% | 16% | 46% | 0.229 | under-flags (waits for a cash-out signal that never appears) |
+| exp1 (drain hint) | 50% | 100% | 50% | 0.667 | over-steer: escalates everything, no discrimination |
+| exp2 (EDA-grounded hint) | **100%** | 52% | 76% | 0.684 | catches all TRANSFER fraud, 0 false alarms |
+| exp3 (RAG) | **100%** | 52% | 76% | 0.684 | identical to exp2 - same knowledge, now retrievable/auditable |
+
+**EDA finding:** TRANSFER fraud leaves destination balances at 0 (money off-book) in 99.4% of cases -
+a clean, single-row signal. **CASH_OUT is a confirmed DATASET CEILING** (not a model failure): amounts
+overlap, destination balances reconcile for fraud too, no mule-feed/twin-transfer pattern (0%). Neither
+feature engineering nor RAG-precedent can lift it - the separating signal (device, velocity,
+account-graph) isn't in PaySim's features. Root cause: PaySim's `isFraud` is assigned by the simulator's
+agent-behavior rules, not derived from features, and fraudulent cash-outs are generated to resemble
+legitimate ones (see README for the full writeup + two empirically-rejected candidate signals).
+We do not chase CASH_OUT further. All results/misses: `evals/eval_results_*.json`.

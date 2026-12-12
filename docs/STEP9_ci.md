@@ -16,7 +16,7 @@ Rule after this step: a PR is merged on **LGTM from the analyst AND a green CI r
    `schema.sql` + `schema_rag.sql`, then the seed.
 2. **Fallback for existing environments:** if `ConnectionStrings__FraudDb` is set, the tests use
    that database instead of starting a container. This keeps the dev container working (Docker
-   socket is deliberately NOT mounted there - that decision belongs to Step 10, the sandbox) and
+   socket is deliberately NOT mounted there - that decision belongs to Step 12, the sandbox) and
    still allows running against the full 6.3M-row DB on Windows. CI never sets it -> Testcontainers.
 3. **Seed = a small deterministic EXPORT from the real local DB**, committed as SQL
    (e.g. `tests/FraudAgent.Api.Tests/Seed/seed.sql`), produced by a small, re-runnable export
@@ -84,5 +84,5 @@ Rule after this step: a PR is merged on **LGTM from the analyst AND a green CI r
 
 ## Out of scope
 
-- Evals in CI, the tool-execution sandbox (Step 10), Docker socket in the dev container,
+- Evals in CI, the tool-execution sandbox (Step 12), Docker socket in the dev container,
   non-root dev container user, branch-protection settings on GitHub (manual, Sergei).
