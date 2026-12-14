@@ -11,6 +11,9 @@ like a human fraud analyst - then recommends **clear** or **escalate**.
 A portfolio project demonstrating **".NET + AI agents"**: tool calling, RAG, a Policy
 Gate, evals, and a Blazor dashboard - built on backend strengths, not Python/ML.
 
+**Built agent-first and spec-driven:** spec → coding agent → pull request → analyst review + CI gate.
+See [How it was built](#how-it-was-built).
+
 ![The Blazor dashboard - per-row prompt vs RAG verdicts, compared against ground truth](docs/dashboard.png)
 
 ## What's in it
@@ -23,6 +26,78 @@ Gate, evals, and a Blazor dashboard - built on backend strengths, not Python/ML.
 - **Evals** - a fixed, balanced set scored against ground-truth labels (precision / recall).
 - **Dashboard** - a Blazor UI to browse transactions, run the agent in both modes, read its
   reasoning, and compare the verdict against ground truth, side by side.
+
+## How it was built
+
+Agent-first and spec-driven, with a clear split of roles:
+
+- **"Brain" (human + analyst chat)** owns architecture and decisions. Each step is written
+  first as a spec under `docs/STEPx_*.md` with its intent (*why*), non-goals and
+  verification checks; `CLAUDE.md` is the single source of truth both sides work from.
+- **"Hands" (Claude Code)** implements a step against its spec on a feature branch and opens
+  a **pull request**. A merge needs the analyst's LGTM on the latest commit **and** a green CI
+  run. Everything goes through a PR - code, config, tests and docs, specs included; `main` is
+  protected (no direct pushes, no bypass).
+- **CI as a guardrail:** GitHub Actions runs every test on every PR with no secrets; a
+  deliberately leaking commit (a tool reading `transaction_labels`) was pushed once to prove the
+  no-leakage test turns CI red, then reverted.
+- **Verification over trust:** a change is accepted on evidence (tests, the frozen eval set,
+  the no-leakage checks), not on how plausible the generated code looks.
+
+The API + dashboard were built **in parallel by two agents** working in separate git
+worktrees against a **frozen API contract** (`docs/STEP7_api_contract.md`) - they never saw
+each other's code and merged with zero conflicts and zero integration fixes.
+
+## Results (50-case balanced eval: 25 fraud + 25 legit, frozen set)
+
+Prediction mapping: `Escalate` ⇒ fraud; `Clear`/`NeedsMoreInfo` ⇒ not fraud.
+
+| Run | Prompt | Precision | Recall | Accuracy | F1 |
+|-----|--------|-----------|--------|----------|-----|
+| baseline | unmodified | 40% | 16% | 46% | 0.229 |
+| exp1 | aggressive hint | 50% | 100% | 50% | 0.667 |
+| exp2 | EDA-grounded hint | **100%** | 52% | 76% | **0.684** |
+| exp3-rag | playbook via retrieval | **100%** | 52% | 76% | **0.684** |
+
+**The story these numbers tell:**
+
+- **baseline under-flags** - it waits for a downstream cash-out this dataset does not
+  record, so it clears most fraud (recall 16%).
+- **exp1 over-flags** - "always escalate" hits 100% recall but escalates *everything*
+  (precision only 50% because the set is balanced; on the real ~0.67% base rate it would be
+  ~0.7%). A degenerate win, not a real one.
+- **exp2 is the honest win** - a hint grounded in our own EDA (for a `TRANSFER`, the fraud
+  tell is the destination balances staying at zero = money moved off-book) gives **100%
+  precision, zero false alarms**, catching every fraudulent transfer.
+- **exp3-rag matches exp2** - the same knowledge, now retrieved from the pgvector playbook
+  instead of hardcoded: same quality, but maintainable and auditable.
+
+**The CASH_OUT limit (a deliberate finding).** Every residual miss is a `CASH_OUT`:
+fraudulent and legitimate cash-outs are near-indistinguishable on *single-transaction*
+features (amounts overlap, destination balances reconcile for both). Neither feature
+engineering nor RAG lifts this with the fields used here - the separating signal is
+multi-transaction (velocity, account-graph, behavioral). See **Roadmap**.
+
+**Empirically tested - two hypotheses, both rejected.**
+(1) *Single-transaction balance pattern* (origin and destination both drained to zero):
+15 true frauds vs 5,018 false positives (precision 0.3%). ~99% of fraudulent cash-outs have
+the destination balance increasing, exactly like legitimate ones.
+(2) *Account-history / sequence* (the origin received a large inbound transfer shortly
+before - the mule chain): zero fraudulent cash-outs matched (precision 0%, recall 0%). In
+this data the fraudulent TRANSFER and CASH_OUT originate from the same victim account, not a
+traceable mule chain.
+CASH_OUT is undetectable here on both single-transaction and sequence features: the
+separating signal (device, account age, external graph) is not in the dataset. The ceiling
+is a confirmed data limit.
+
+**Why - it's baked into the data generation.** Per the PaySim dataset description
+(Kaggle `ealaxi/paysim1`; Lopez-Rojas et al., *PaySim: A Financial Mobile Money Simulator
+for Fraud Detection*, EMSS 2016), `isFraud` marks transactions made by the simulation's
+fraudulent agents - modeling account takeover, "empty the funds by transferring to another
+account and then cashing out of the system" - not a feature-based rule. Fraudulent cash-outs
+are generated to resemble legitimate ones, so no observable feature separates them by
+construction. The dataset's only built-in detection rule, `isFlaggedFraud`, is a naive
+threshold (a single transfer over 200,000) and does not address CASH_OUT.
 
 ## Non-negotiable design rule: no data leakage
 
@@ -162,8 +237,13 @@ dotnet test
 
 ## Tests
 
-`dotnet test` runs everything (52 tests) and needs **no OpenAI key**: the LLM and the embedder are
-faked. The API tests hit real SQL on a throw-away `pgvector/pgvector:pg16` database that
+52 tests, green, and **no OpenAI key needed**: the LLM is mocked behind `IChatCompletionService`
+and the embedder is faked, so the tests are deterministic. The crown-jewel test is the
+**no-leakage / Policy Gate** check: a non-allow-listed tool call is blocked and logged, and only
+the `truth` endpoint reads labels. The rest cover the API contract (shape, `flaggedOnly` filtered
+total, pagination), verdict mapping, and the dashboard components (bUnit).
+
+The API tests hit real SQL on a throw-away `pgvector/pgvector:pg16` database that
 Testcontainers starts (schema + a small committed seed, `tests/FraudAgent.Api.Tests/Seed/seed.sql`,
 ~150 KiB, regenerated read-only by `scripts/export-test-seed.sh`), so a fresh clone needs only
 Docker. Set `ConnectionStrings__FraudDb` to use an existing database instead (e.g. inside the dev
@@ -171,83 +251,6 @@ container, which has no Docker socket). GitHub Actions runs the same on every pu
 every PR; a change that makes the agent read `transaction_labels` turns CI red.
 
 The test seed is a PaySim excerpt under CC BY-SA 4.0; see `tests/FraudAgent.Api.Tests/Seed/`.
-
-## Results (50-case balanced eval: 25 fraud + 25 legit, frozen set)
-
-Prediction mapping: `Escalate` ⇒ fraud; `Clear`/`NeedsMoreInfo` ⇒ not fraud.
-
-| Run | Prompt | Precision | Recall | Accuracy | F1 |
-|-----|--------|-----------|--------|----------|-----|
-| baseline | unmodified | 40% | 16% | 46% | 0.229 |
-| exp1 | aggressive hint | 50% | 100% | 50% | 0.667 |
-| exp2 | EDA-grounded hint | **100%** | 52% | 76% | **0.684** |
-| exp3-rag | playbook via retrieval | **100%** | 52% | 76% | **0.684** |
-
-**The story these numbers tell:**
-
-- **baseline under-flags** - it waits for a downstream cash-out this dataset does not
-  record, so it clears most fraud (recall 16%).
-- **exp1 over-flags** - "always escalate" hits 100% recall but escalates *everything*
-  (precision only 50% because the set is balanced; on the real ~0.67% base rate it would be
-  ~0.7%). A degenerate win, not a real one.
-- **exp2 is the honest win** - a hint grounded in our own EDA (for a `TRANSFER`, the fraud
-  tell is the destination balances staying at zero = money moved off-book) gives **100%
-  precision, zero false alarms**, catching every fraudulent transfer.
-- **exp3-rag matches exp2** - the same knowledge, now retrieved from the pgvector playbook
-  instead of hardcoded: same quality, but maintainable and auditable.
-
-**The CASH_OUT limit (a deliberate finding).** Every residual miss is a `CASH_OUT`:
-fraudulent and legitimate cash-outs are near-indistinguishable on *single-transaction*
-features (amounts overlap, destination balances reconcile for both). Neither feature
-engineering nor RAG lifts this with the fields used here - the separating signal is
-multi-transaction (velocity, account-graph, behavioral). See **Roadmap**.
-
-**Empirically tested - two hypotheses, both rejected.**
-(1) *Single-transaction balance pattern* (origin and destination both drained to zero):
-15 true frauds vs 5,018 false positives (precision 0.3%). ~99% of fraudulent cash-outs have
-the destination balance increasing, exactly like legitimate ones.
-(2) *Account-history / sequence* (the origin received a large inbound transfer shortly
-before - the mule chain): zero fraudulent cash-outs matched (precision 0%, recall 0%). In
-this data the fraudulent TRANSFER and CASH_OUT originate from the same victim account, not a
-traceable mule chain.
-CASH_OUT is undetectable here on both single-transaction and sequence features: the
-separating signal (device, account age, external graph) is not in the dataset. The ceiling
-is a confirmed data limit.
-
-**Why - it's baked into the data generation.** Per the PaySim dataset description
-(Kaggle `ealaxi/paysim1`; Lopez-Rojas et al., *PaySim: A Financial Mobile Money Simulator
-for Fraud Detection*, EMSS 2016), `isFraud` marks transactions made by the simulation's
-fraudulent agents - modeling account takeover, "empty the funds by transferring to another
-account and then cashing out of the system" - not a feature-based rule. Fraudulent cash-outs
-are generated to resemble legitimate ones, so no observable feature separates them by
-construction. The dataset's only built-in detection rule, `isFlaggedFraud`, is a naive
-threshold (a single transfer over 200,000) and does not address CASH_OUT.
-
-## Tests
-
-52 tests, green. The crown-jewel test is the **no-leakage / Policy Gate** check: a
-non-allow-listed tool call is blocked and logged, and only the `truth` endpoint reads
-labels. The LLM is mocked behind `IChatCompletionService`, so tests are deterministic and
-never call OpenAI. The rest cover the API contract (shape, `flaggedOnly` filtered total,
-pagination), verdict mapping, and the dashboard components (bUnit).
-
-## How it was built
-
-Agent-first and spec-driven, with a clear split of roles:
-
-- **"Brain" (human + analyst chat)** owns architecture and decisions. Each step is written
-  first as a spec under `docs/STEPx_*.md` with its intent (*why*), non-goals and
-  verification checks; `CLAUDE.md` is the single source of truth both sides work from.
-- **"Hands" (Claude Code)** implements a step against its spec on a feature branch and opens
-  a **pull request**. The analyst reviews it; an "LGTM" on the latest commit is the merge
-  signal. Spec/docs-only changes may go straight to `main`; any code, config, workflow or
-  test change goes through a PR.
-- **Verification over trust:** a change is accepted on evidence (tests, the frozen eval set,
-  the no-leakage checks), not on how plausible the generated code looks.
-
-The API + dashboard were built **in parallel by two agents** working in separate git
-worktrees against a **frozen API contract** (`docs/STEP7_api_contract.md`) - they never saw
-each other's code and merged with zero conflicts and zero integration fixes.
 
 ## Dev container
 
