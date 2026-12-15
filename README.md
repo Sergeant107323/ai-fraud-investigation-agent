@@ -304,3 +304,11 @@ Postgres - a **second** environment that leaves the Windows workflow untouched.
 - Secrets live in `dotnet user-secrets` (outside the repo). `appsettings.json` holds only
   the non-secret model id; the dashboard's dev `FraudApi:BaseUrl` points at the local API.
 - The raw PaySim CSV is large and git-ignored; download it from Kaggle into `data/`.
+
+## License
+
+Code: [MIT](LICENSE).
+The test seed `tests/FraudAgent.Api.Tests/Seed/seed.sql` is an excerpt of the PaySim dataset
+(Lopez-Rojas, Elmir, Axelsson, EMSS 2016; Kaggle `ealaxi/paysim1`) and is licensed separately
+under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT.
+The full dataset is not included; download it from Kaggle.
